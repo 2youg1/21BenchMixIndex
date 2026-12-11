@@ -2,7 +2,7 @@
 
 The Coding Model Mixture Index combines eight coding evaluations into a reproducible MIX score. Change the weights for your workflow and inspect the measured, estimated and edited inputs behind each model.
 
-[中文](README.md) · [Snapshot notes and sources](docs/snapshot.md) · [Dark theme](docs/dark.png) · [Mobile](docs/mobile.png)
+[中文](README.md) · [Snapshot notes and sources](docs/snapshot.md) · [3D view](docs/immersive.png) · [Galaxy](docs/dark.png) · [Light theme](docs/light.png) · [Mobile](docs/mobile.png)
 
 [![Coding Model Mixture Index, December 12, 2026](docs/english.png)](21BenchMixIndex261212.html)
 
@@ -25,11 +25,22 @@ The pool covers **29 models and 170 measured inputs**. The default view includes
 
 These results use the original weights, recommended estimates and the Claude Fable 5.2 anchor. VCB now uses v1.1.1 and AA Intelligence uses v5.0.2. Changes across snapshots can reflect grading revisions and coverage.
 
+## Explore in 3D
+
+Drag to rotate, tap to send out a ripple and double-click to reset. The same particles move between Halo, Galaxy and Waves. The three pins show the highest MIX scores in the current selection. Select one to inspect its inputs.
+
+[![Model exploration in 3D](docs/immersive.png)](21BenchMixIndex261212.html)
+
+- **Controls** — Choose Explore in 3D. The model menu, previous and next buttons and left and right arrows move between models. With the canvas focused, the arrows rotate the scene, Enter sends a ripple and Home resets the view. Zoom with the mouse wheel or the plus and minus controls.
+- **Metrics** — Hover over a metric to highlight its particles. Select a metric to keep it highlighted across models. Select it again to clear. Auto-tour advances about every five seconds when enabled.
+- **Reading the scene** — The eight inputs influence the shape and brightness of eight particle groups. Particle counts, positions and light effects are illustrative. Use the labels and table for quantitative comparisons. Estimates carry ≈ and a dash marks missing or fallback inputs.
+- **Motion** — Pause from the scene controls. The browser remembers the shape and pause setting. Dark mode is the initial theme unless a theme has been selected. Reduced motion starts with a still frame. Rendering stops offscreen or in hidden tabs. The number of particles adapts to rendering speed.
+
 ## Explore
 
-- **Index** — Press `/` to search or filter by lab and coverage. Blue bars show MIX. Orange markers show scaled AA and can be hidden using the legend. The illustrated ridgeline has three pins for the highest MIX scores in the selection. Select a pin or model row to inspect the calculation.
+- **Index** — Press `/` to search or filter by lab and coverage. Blue bars show MIX. Orange markers show scaled AA and can be hidden using the legend. Select a model row to inspect the calculation.
 - **[Metrics](docs/metrics.png)** — Select a percentage to edit it. Enter saves and Esc cancels. Column headings link to the benchmark guide. Fit details list the source and conservative floor for each estimate.
-- **[Compare](docs/compare.png)** — Select two models and compare all eight inputs with a radar plot and paired bars. Estimates carry ≈. Gaps in the outline represent missing or fallback values.
+- **[Compare](docs/compare.png)** — Select two models and compare all eight inputs with a radar plot and paired bars. Select an axis or metric to see the gap in percentage points. Gaps in the outline indicate missing or fallback values.
 - **Weights** — Try the maintenance, web or terminal presets, or tune six weights and two multiplier coefficients. The panel shows the three largest changes relative to the original weights. Cancel restores the prior settings.
 - **[Distribution](docs/distribution.png)** — Explore MIX or Δ AA across the entire pool or the current selection. Select a bin or use the arrow keys to inspect its members.
 - **Preferences** — Use the gear for normalisation, imputation, chart style, local font, size, weight and scenario date. The header switches language and theme.
