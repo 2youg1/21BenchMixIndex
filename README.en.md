@@ -2,7 +2,7 @@
 
 The Coding Model Mixture Index combines eight coding evaluations into a reproducible MIX score. Change the weights for your workflow and inspect the measured, estimated and edited inputs behind each model.
 
-[中文](README.md) · [Snapshot notes and sources](docs/snapshot.md) · [3D view](docs/immersive.png) · [Galaxy](docs/dark.png) · [Light theme](docs/light.png) · [Mobile](docs/mobile.png)
+[中文](README.md) · [Snapshot notes and sources](docs/snapshot.md) · [3D comparison](docs/spectrum.png) · [3D view](docs/immersive.png) · [Galaxy](docs/dark.png) · [Light theme](docs/light.png) · [Mobile](docs/mobile.png)
 
 [![Coding Model Mixture Index, December 12, 2026](docs/english.png)](21BenchMixIndex261212.html)
 
@@ -27,14 +27,15 @@ These results use the original weights, recommended estimates and the Claude Fab
 
 ## Explore in 3D
 
-Drag to rotate, tap to send out a ripple and double-click to reset. The same particles move between Halo, Galaxy and Waves. The three pins show the highest MIX scores in the current selection. Select one to inspect its inputs.
+Waves fill the window on first visit. Drag to rotate, tap to send out a ripple and double-click to reset. As you scroll, the surface flows behind the glass panels and the navigation highlight follows your position. The three pins show the highest MIX scores in the current selection. Select a pin to inspect the calculation.
 
-[![Model exploration in 3D](docs/immersive.png)](21BenchMixIndex261212.html)
+[![Compare two models across eight benchmarks](docs/spectrum.png)](21BenchMixIndex261212.html)
 
-- **Controls** — Choose Explore in 3D. The model menu, previous and next buttons and left and right arrows move between models. With the canvas focused, the arrows rotate the scene, Enter sends a ripple and Home resets the view. Zoom with the mouse wheel or the plus and minus controls.
-- **Metrics** — Hover over a metric to highlight its particles. Select a metric to keep it highlighted across models. Select it again to clear. Auto-tour advances about every five seconds when enabled.
-- **Reading the scene** — The eight inputs influence the shape and brightness of eight particle groups. Particle counts, positions and light effects are illustrative. Use the labels and table for quantitative comparisons. Estimates carry ≈ and a dash marks missing or fallback inputs.
-- **Motion** — Pause from the scene controls. The browser remembers the shape and pause setting. Dark mode is the initial theme unless a theme has been selected. Reduced motion starts with a still frame. Rendering stops offscreen or in hidden tabs. The number of particles adapts to rendering speed.
+- **Compare scores** — Open **Overlay models**, or select **3D spectrum** in Compare to bring your pair into the viewer. Cyan represents A and pink represents B. The first comparison highlights the largest gap between measured scores. Select a band or press the left and right arrows to see both values and the gap in percentage points. You can swap the two models or select another pair.
+- **Read the curves** — Each band corresponds to a benchmark. The front markers share a 0–100% scale. The ripples behind them illustrate depth. Hollow markers and ≈ identify estimates. Gaps and dashes indicate missing or fallback inputs.
+- **[Single model](docs/immersive.png)** — Switch between Waves, Halo and Galaxy. Select a metric to highlight its particles across models, then select it again to clear. Use the model menu, previous and next buttons or the optional five-second auto-tour. Particle counts and positions are illustrative.
+- **Camera** — Zoom with the mouse wheel or the plus and minus controls. With the canvas focused, the arrows rotate the scene, Enter sends a ripple and Home resets the view.
+- **Motion** — Pause from the header or scene controls. The browser remembers your theme, shape and pause settings. The initial theme is dark. Reduced motion starts with a still frame. Animation stops in hidden tabs. Particle density adapts to rendering speed.
 
 ## Explore
 
