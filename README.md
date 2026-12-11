@@ -1,62 +1,44 @@
 # 21BenchMixIndex
 
-编码模型混合指数（Coding Model Mixture Index）。把 AA Coding Agent、AA Intelligence、VALS、CursorBench、FrontierSWE、ProgramBench 的公开数据压成一个可复算、可修改的编码模型决策工具。
+编码模型混合指数将八项编码评测汇总成一个可复算的 MIX 分数。你可以按自己的开发任务调整权重，检查每项分数是实测、拟合还是手动输入。
 
-这是一个指数，不是榜单。
+[English](README.en.md) · [2026.12.12 数据说明](docs/snapshot.md) · [深色外观](docs/dark.png) · [手机界面](docs/mobile.png)
 
-[English](README.en.md)
-
-## 当前指数（数据版本 26/11/20）
-
-![实时混合指数 · 主表（数据版本 26/11/20）](docs/screenshot.png)
-
-[查看分布区间探索截图](docs/distribution.png)
-
-> 截图为本机渲染效果；打开 HTML 可交互（筛选、归一化、拟合策略、逐项编辑、CSV 导出）。
+[![编码模型混合指数 · 2026.12.12](docs/screenshot.png)](21BenchMixIndex261212.html)
 
 ## 打开
 
-- 直接打开 `21BenchMixIndex261120.html`：单文件、零外部依赖，字体使用本机字体栈（默认系统无衬线，可选更纱黑体等宽）。
-- GitHub Pages：把仓库根目录设为 Pages 源，`index.html` 会自动跳转到按数据版本命名的入口页。
-- 数据版本：见 HTML 的 `meta[name="release-date"]`（YY/MM/DD）。更新数据时只改这一处，并按新日期重命名入口文件、`index.html` 的跳转目标与 README 截图。
+下载 [21BenchMixIndex261212.html](21BenchMixIndex261212.html) 后用浏览器打开。样式、脚本、数据、模型标志和 Inter 拉丁字体均内嵌，中文使用本机字体。离线可用，无需安装或构建。
 
-## 页面内容
+GitHub Pages 使用仓库根目录时，[index.html](index.html) 会跳转到当前版本。页面日期来自 `meta[name="release-date"]`，表示核对日期。各评测方独立更新数据。
 
-- 中英双语界面：页眉 `EN / 中` 一键切换，选择记在本机。
-- 按模型名搜索或按实验室筛选。桌面筛选栏可收起，手机默认收起。指数对照图和分项数据表共享筛选与排序；在表格中点击数值可编辑百分比，点击模型可查看得分拆解。
-- 双模型对比可在当前范围内任选两个模型，并排查看 MIX 和八项百分数。拟合值带 ≈，缺测或公式回退显示为破折号。
-- 「调整计分系数」支持滑块和精确输入。默认使用原版六项 BASE 权重和两项乘数系数。缺 CB 时，其权重按 2∶1∶1 转给 FC、TB、FSWE。当前浏览器会保存个人系数、改分、自定义模型和可选的试算日期，CSV 带有计算配置。
-- Benchmark 指南逐项说明任务、评测方式、开放程度和公式中的用途，并提供来源链接。点击数据表的指标表头可跳到对应说明。
-- 主表默认只显示原始 8 项中 **≤2 项缺分** 的模型；可切到“全部”查看参考池。
-- 缺分处理：CB 缺失走公式回退；PB / VCB100 / FSWE 缺失按“推荐拟合 / 保守地底 / 按 0 计”处理，也可在抽屉里逐项手填。
-- 归一化：`Fable 5.2 = 1` / `最高分 = 1` / `原始分`。
-- AA 对照：与 **AA Intelligence Index v5.0.1** 做同锚点刻度与缺口比较。
-- 实际分布：支持 MIX 和 Δ AA，可查看全体候选或跟随主表。选中直方图区间即可查看成员并打开模型详情，同时展示五个分位统计。
-- 明暗双主题；钴蓝标记 MIX，朱橙标记 AA，模型名旁保留实验室品牌色；图表样式可切“条形 / 棒棒糖 / 刻度”。
-- 显示可调：字体在本机字体栈中选择（Chromium 还可一键检测已安装字体），字号（90%–160%）与字重（−200 ~ +300）用滑块调节，选择记在本机。
-- 支持 CSV 导出、添加自定义模型、拟合明细、复制引用。
+## 本期读数
 
-## 数据来源
+2026 年 12 月 12 日（日本时间）核对了 **29 个模型、170 项实测值**。默认主表显示 18 个缺测不超过两项的模型。其余模型可在范围菜单中选择「全部模型」查看。
 
-- [AA Coding Agent Index v2.1](https://artificialanalysis.ai/agents/coding-agents)
-- [AA Intelligence Index v5.0.1](https://artificialanalysis.ai/leaderboards/models)
-- [VALS VCB 1-100 v1.1](https://www.vals.ai/benchmarks/vcb-1-100-v1-1)
-- [VALS Vibe Code Bench v1.1](https://www.vals.ai/benchmarks/vibe-code)
-- [VALS ProgramBench](https://www.vals.ai/benchmarks/programbench)
-- [CursorBench 4.1](https://cursor.com/cursorbench)
-- [FrontierSWE v2](https://www.frontierswe.com/)
-- [Terminal-Bench 4.1](https://www.tbench.ai/)
+| 模型 | MIX | AA 同尺度 | 实测覆盖 |
+| --- | ---: | ---: | ---: |
+| Claude Fable 5.2 | 1.000 | 1.000 | 7/8 |
+| Claude Opus 5.5 | 0.951 | 0.950 | 8/8 |
+| GPT-6.2 Astra | 0.857 | 1.000 | 6/8 |
+| Gemini 4 Neon | 0.850 | 0.989 | 7/8 |
 
-底层 benchmark 数据与商标归各发布方所有；本仓库只做聚合与可视化。
+以上采用原版权重、推荐拟合，以 Claude Fable 5.2 为锚点。VCB 升至 v1.1.1，AA Intelligence 升至 v5.0.2。新旧快照之间的变化也可能来自评分规则和数据覆盖的变化。
 
-## 许可
+## 使用
 
-本作品采用 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 国际许可协议。署名、非商业、相同方式共享。商用授权请联系作者。
+- **指数对照**　按 `/` 搜索，或按实验室和缺测项数筛选。蓝条表示 MIX，橙线表示同尺度 AA，点击图例可开关 AA。点击山脊标记或模型行可查看得分拆解。山形为插画，三个标记对应当前筛选中 MIX 最高的三个模型。
+- **[分项数据](docs/metrics.png)**　点击数值直接编辑百分数，回车保存，Esc 取消。点击指标名可跳到基准指南。表下方的拟合明细列出参考模型和保守下限。
+- **[模型对比](docs/compare.png)**　任选两个模型，用雷达图和并排横条比较八项分数。≈ 表示拟合。缺测或公式回退的轴不连线。
+- **调整权重**　试用仓库维护、Web 开发和终端任务预设，或手调六项基础权重和两个乘数系数。面板显示相对原版变化最大的三个模型。取消可退出试算。
+- **[分布探索](docs/distribution.png)**　切换 MIX 或 Δ AA，查看全部候选或跟随筛选。点击直方图区间或按左右方向键查看成员。
+- **计分与显示**　齿轮菜单提供归一化、拟合策略、图表样式、字体、字号、字重和试算日期。可切换中英文及明暗外观。浏览器支持时可检测本机字体。
+- **保存与导出**　手动改分、个人权重和自定义模型保存在当前浏览器，按快照版本隔离。CSV 导出当前筛选结果、所用配置、AA 档位和缺测标记。重置快照需点击两次。
 
-## 反馈
+## 数据与授权
 
-- GitHub Issue / PR
-- Bilibili：<https://space.bilibili.com/334394212>
-- GitHub：<https://github.com/2youg1>
+评测来源、模型映射、计算公式和更新说明见 [数据记录](docs/snapshot.md)。本项目的聚合与可视化采用 [CC BY-NC-SA 4.0](LICENSE)。转载或改编请署名、非商业使用，并以相同方式共享。商用授权请联系作者。
 
-显示效果在作者本机的 LibreWolf 浏览器上表现不错；不保证 100% 全配置兼容。
+模型标志取自 [LobeHub Icons](https://github.com/lobehub/lobe-icons)（MIT），拉丁字体为 [Inter](https://rsms.me/inter/)（SIL OFL 1.1），许可文本内嵌于 HTML。底层评测数据与商标归各发布方所有。
+
+[GitHub · 2youg1](https://github.com/2youg1) · [Bilibili](https://space.bilibili.com/334394212) · [反馈](https://github.com/2youg1/21BenchMixIndex/issues)
