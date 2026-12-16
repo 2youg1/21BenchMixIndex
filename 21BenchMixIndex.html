@@ -6,7 +6,7 @@
   <!-- 数据快照日期（YY/MM/DD，日本时间） -->
   <meta name="release-date" content="26/12/16">
   <title>编码模型混合指数 · Coding Model Mixture Index</title>
-  <meta name="description" content="一个编码模型混合指数：把 AA Coding Agent、VALS、CursorBench、FrontierSWE 与 ProgramBench 的公开数据压成一个可复算的决策工具。">
+  <meta name="description" content="汇总八项编码评测，查看模型发布日期与原始分的分布，比较分项实测、权重和 MIX 排名。">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#060911">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232758ff' d='M0 21 8 3h5L5 21zm7 0L15 3h5l-8 18zm7 0 5.5-12.5L24 21h-5l-.8-2.5-1 2.5z'/%3E%3C/svg%3E">
@@ -2225,7 +2225,7 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
         </div>
 
         <div class="control-group">
-          <div class="control-label"><span data-i18n="controls.impute">缺分拟合</span> <span title="推荐：同族/邻近实测；保守：取该项最低实测；按 0：未填按 0 计。" data-i18n-attr="title:controls.imputeTip">?</span></div>
+          <div class="control-label"><span data-i18n="controls.impute">缺分拟合</span> <span title="推荐值参考同族或邻近档，保守值使用预设下限。按 0 计时保留缺测项权重。CB 缺测始终转移权重。" data-i18n-attr="title:controls.imputeTip">?</span></div>
           <div class="segmented" id="impute-seg" role="group" data-i18n-attr="aria-label:controls.impute">
             <button type="button" data-impute="recommended" aria-pressed="true" data-i18n="imp.recommended">推荐拟合</button>
             <button type="button" data-impute="floor" aria-pressed="false" data-i18n="imp.floor">保守下限</button>
@@ -2523,9 +2523,10 @@ function scoreModels(models, weights, {norm = 'fable', impute = 'recommended'} =
 const RELEASE_DATE = document.querySelector('meta[name="release-date"]').content;
 
 const BENCHMARK_GUIDE = [
-  {"name":"AA Coding Agent Index v2.1","role":"FC / SWE / TB","access":["部分开放 (2/3 公开)","Partial (2/3 Public)"],"tasks":["322 题 (FrontierCode 132 + TB 66 + SWE-Atlas 124)","322 tasks · FC 132 / TB 66 / SWE 124"],"method":["FrontierCode-AA 2.0 (132 题私有，阻塞检查 + GPT-6 Luna 裁判 + 防作弊扫描)、Terminal-Bench 4.1 (66 题公开，容器 pass@1) 与 SWE-Atlas-QnA-AA (124 题 HF 公开，GPT-6 Luna 5 票二元通过) 等权合成，每题 3 次均值。","Equal-weight composite of FrontierCode-AA 2.0 (132 private), Terminal-Bench 4.1 (66 public), and SWE-Atlas-QnA-AA (124 public). Mean over 3 attempts/task."],"release":"2026-11","url":"https://artificialanalysis.ai/agents/coding-agents","source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking"},
+  {"name":"FrontierCode-AA 2.0","role":"FC","access":["私有题库","Private tasks"],"tasks":["132 题","132 tasks"],"method":["AA 在代码仓库中设置未公开的开发任务，结合必要检查和模型判分。优先读取 AA 单项页的同版本、同推理档位成绩。","AA evaluates unreleased tasks in code repositories using required checks and a model judge. MIX first looks for the matching release and effort on the standalone evaluation."],"release":"2026-11","url":"https://artificialanalysis.ai/evaluations/frontiercode-2-0","source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking"},
   {"name":"CursorBench 4.1","role":"CB","access":["闭源私有 (内部)","Proprietary (Internal)"],"tasks":["真实会话多文件长程任务集","Multi-file tasks from real sessions"],"method":["来自真实 Cursor 会话的多文件任务，覆盖编辑、重构和排错。按模型取已公布的最高分。缺测时将权重按比例分给其余分项。","Multi-file editing, refactoring and debugging from real Cursor sessions. MIX takes the highest published score per model. Missing CB redistributes its weight proportionally."],"release":"2026-11-18","url":"https://cursor.com/cursorbench","source":"https://cursor.com/blog/cursorbench"},
-  {"name":"Terminal-Bench 4.1","role":"TB","access":["公开开源 (Harbor)","Open Source (Harbor)"],"tasks":["66 题","66 tasks"],"method":["66 道隔离容器中的终端任务，只有通过全部测试才算完成。本页优先采用 AA 的 Terminal-Bench 4.1 单项成绩。","A terminal task passes when all tests in its isolated container pass. MIX uses the standalone AA Terminal-Bench 4.1 evaluation."],"release":"2026-11-09","url":"https://www.tbench.ai/","source":"https://www.tbench.ai/news/terminal-bench-4-0"},
+  {"name":"SWE-Atlas-QnA-AA","role":"SWE","access":["公开题库","Public tasks"],"tasks":["124 题","124 tasks"],"method":["模型阅读大型代码库，回答有关实现的问题。本项取 AA Coding Agent Index v2.1 中指定代理和推理档位的 SWE 单项平均得分。模型详情中可查看配置。","Models answer implementation questions about large repositories. MIX uses the SWE mean reward for the specific agent and effort on AA Coding Agent Index v2.1. Model details list the configuration."],"release":"2026-11","url":"https://artificialanalysis.ai/agents/coding-agents","source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking"},
+  {"name":"Terminal-Bench 4.1","role":"TB","access":["公开开源 (Harbor)","Open Source (Harbor)"],"tasks":["66 题","66 tasks"],"method":["66 道隔离容器中的终端任务，只有通过全部测试才算完成。本页优先采用 AA 的 Terminal-Bench 4.1 单项成绩。","A terminal task passes when all tests in its isolated container pass. MIX uses the standalone AA Terminal-Bench 4.1 evaluation."],"release":"2026-11-09","url":"https://artificialanalysis.ai/evaluations/terminalbench-4-1","source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking"},
   {"name":"VALS VCB 1-100 v1.1","role":"VCB100","access":["闭源私有","Proprietary"],"tasks":["50 测试场景 (456 需求 / 6,022 工作流)","50 scenarios · 456 requests / 6,022 workflows"],"method":["基于 VCB v1.1 通过的 Web 应用，在 OpenHands V1 沙盒中连续接收最多 10 轮迭代需求（10h 预算）；GPT-6 Luna 浏览器代理执行新功能与回归测试，Claude Sonnet 5.5 复核失败判定。","Up to 10 sequential product requests on a working VCB v1.1 app in OpenHands V1 (10h). GPT-6 Luna runs UI/regression checks; Sonnet 5.5 reviews failures."],"release":"2026-11-18","url":"https://www.vals.ai/benchmarks/vcb-1-100-v1-1","source":"https://www.vals.ai/benchmarks/vcb-1-100-v1-1"},
   {"name":"FrontierSWE v2","role":"FSWE","access":["公开开源 (GitHub)","Open Source (GitHub)"],"tasks":["34 题 (Harbor 格式)","34 tasks in Harbor format"],"method":["超长程软件工程与科研任务，每题 20h 预算、5 次试验取 mean@5；统一使用 Proximus 框架在最大推理深度下运行，由确定性自动化验证器评分。","Ultra-long-horizon tasks (34 tasks, 20h budget, mean@5) in Proximus harness at max effort, deterministic verifiers."],"release":"2026-09-02","url":"https://www.frontierswe.com/","source":"https://github.com/Proximal-Labs/frontier-swe-v2"},
   {"name":"VALS Vibe Code Bench v1.1.1","role":"VCB","access":["闭源私有 (公开示例)","Proprietary (Sample Public)"],"tasks":["每应用 20–60 条 E2E UI 测试","20–60 end-to-end tests per app"],"method":["使用 OpenHands 从零构建 Web 应用。新版对 v1.1 产出重新评分，要求每个 UI 子步骤都成功，另由第二个模型复核失败记录。","OpenHands builds web apps from scratch. The new grader rechecks v1.1 applications. Every UI substep must pass, and a second judge reviews failed checks."],"release":"2026-11-23","url":"https://www.vals.ai/benchmarks/vibe-code-v1-1-1","source":"https://arxiv.org/html/2603.04601v3"},
@@ -2700,7 +2701,6 @@ const I18N = {
     "bench.method": "方法说明",
     "bench.source": "官方页面",
     "bench.role": "指数中的用途",
-    "bench.parts": "仅 SWE 使用编码榜。FC、TB 优先使用 AA 单项页，每项独立计分。",
     "bench.reference": "与 MIX 作同锚点对照",
     "scope.title": "如何使用这个指数",
     "scope.personal": "我做这个指数，是为了给自己长期使用、愿意付费的编码模型做选择。选题时我看三件事：测的是哪种能力、难度够不够、能否拉开模型差距。公开题集随时间老化，我也会重新审视它的权重。",
@@ -2750,7 +2750,7 @@ const I18N = {
     'controls.norm': '显示归一化',
     'controls.normTip': '只改变显示刻度，不改变排序。',
     'controls.impute': '缺分拟合',
-    'controls.imputeTip': '推荐：同族/邻近实测；保守：取该项最低实测；按 0：未填按 0 计。',
+    'controls.imputeTip': '推荐值参考同族或邻近档，保守值使用预设下限。按 0 计时保留缺测项权重。CB 缺测始终转移权重。',
     'controls.sort': '排序',
     'controls.font': '字体',
     'controls.size': '字号',
@@ -3069,7 +3069,6 @@ const I18N = {
     "bench.method": "Methodology",
     "bench.source": "Publisher",
     "bench.role": "Role in the index",
-    "bench.parts": "Only SWE uses the agent board. FC and TB use standalone AA evaluations first.",
     "bench.reference": "Same-anchor comparison with MIX",
     "scope.title": "How to use this index",
     "scope.personal": "I built this index to choose coding models I would use and pay for over time. I look at the skill each benchmark tests, the difficulty of its tasks and how well it distinguishes models. As public tasks age, I revisit their weight.",
@@ -3119,7 +3118,7 @@ const I18N = {
     'controls.norm': 'Normalisation',
     'controls.normTip': 'Changes the displayed scale only, never the ranking.',
     'controls.impute': 'Imputation',
-    'controls.imputeTip': 'Recommended: same-family / nearby observed; Conservative: lowest observed for that metric; Zero: blanks count as 0.',
+    'controls.imputeTip': 'Recommended uses related models, conservative uses preset floors and zero retains the weight of a missing score. A missing CB always redistributes its weight.',
     'controls.sort': 'Sort',
     'controls.font': 'Font',
     'controls.size': 'Text size',
@@ -5830,7 +5829,7 @@ function buildControls() {
     $('#sort-select').add(new Option(METRICS[k].label, k));
     pivot.insertAdjacentHTML('beforebegin', `<th scope="col" class="num metric-head" data-th="${k}">
       <button class="th-sort" type="button" data-sort="${k}">${METRICS[k].short} <span class="arrow">↕</span></button>
-      <a href="#guide-${k === 'swe' ? 'fc' : k}">${METRICS[k].label} ↗</a></th>`);
+      <a href="#guide-${k}">${METRICS[k].label} ↗</a></th>`);
   }
   $('#weight-fields').innerHTML = KEYS.map((key) => `
     <div class="weight-field"><span id="weight-label-${key}">${METRICS[key].short} <small></small></span>
@@ -5882,12 +5881,11 @@ function renderGuide() {
   const catalog = $('#bench-catalog');
   const expanded = new Set($$('details[open]', catalog).map((el) => el.id));
   if (!catalog.children.length) expanded.add('guide-fc');
-  const keys = ['fc', 'cb', 'tb', 'vcb100', 'fswe', 'vcb', 'pb', 'aa'];
   const index = lang === 'zh' ? 0 : 1;
-  catalog.innerHTML = BENCHMARK_GUIDE.map((b, i) => {
-    const key = keys[i];
+  catalog.innerHTML = BENCHMARK_GUIDE.map(b => {
+    const key = b.role.toLowerCase();
     const id = 'guide-' + key;
-    const role = i === 0 ? t('bench.parts') : key === 'aa' ? t('bench.reference') : b.role + ' · ' + DEFAULT_WEIGHTS[key].toFixed(2) + '%';
+    const role = key === 'aa' ? t('bench.reference') : b.role + ' · ' + DEFAULT_WEIGHTS[key].toFixed(2) + '%';
     const link = (url, label) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
     return `<details class="bench-entry" id="${id}" ${expanded.has(id) ? 'open' : ''}><summary>
       <span><small>${b.role}</small><strong>${escapeHtml(b.name)}</strong></span></summary>
