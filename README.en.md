@@ -4,32 +4,63 @@ The Coding Model Mixture Index combines eight coding evaluations into a reproduc
 
 [中文](README.md) · [Snapshot notes and sources](docs/snapshot.md) · [3D comparison](docs/spectrum.png) · [3D view](docs/immersive.png) · [Galaxy](docs/dark.png) · [Light theme](docs/light.png) · [Mobile](docs/mobile.png)
 
-[![Coding Model Mixture Index, December 12, 2026](docs/english.png)](21BenchMixIndex261212.html)
+[![Coding Model Mixture Index · MIX v2](docs/english.png)](21BenchMixIndex.html)
 
 ## Open the index
 
-Download [21BenchMixIndex261212.html](21BenchMixIndex261212.html) and open it in a browser. Select **EN** in the header. The file works offline with embedded scripts, styles, data, model marks and the Latin subset of Inter. Chinese glyphs use local fonts. No build or install is required.
+Download [21BenchMixIndex.html](21BenchMixIndex.html) and open it in a browser. Select **EN** in the header. The file works offline with embedded scripts, styles, data, model marks and the Latin subset of Inter. Chinese glyphs use local fonts. No build or install is required.
 
-For GitHub Pages hosted from the repository root, [index.html](index.html) points to the current snapshot. The HTML metadata field `release-date` gives the date the results were checked. Each provider has its own update schedule.
+For GitHub Pages hosted from the repository root, [index.html](index.html) points to the current snapshot. The date marks the snapshot build. The [daily workflow](.github/workflows/refresh.yml) checks approved releases at 21:23 UTC and rebuilds the HTML and both boards on a change or a new month. Maintainers verify new releases, effort levels and task revisions. Downloaded copies remain fixed.
 
-## December 12, 2026 snapshot
+<!-- BEGIN BOARD -->
+## Main board · 2026-12-16
 
-The pool covers **29 models and 170 measured inputs**. The default view includes 18 models missing at most two inputs. Select **All models** to include the reference pool.
+**31 models · 181 observations**. These 19 models have at least 6 measured inputs. Select **All models** for the full pool.
 
-| Model | MIX | Scaled AA | Measured |
-| --- | ---: | ---: | ---: |
-| Claude Fable 5.2 | 1.000 | 1.000 | 7/8 |
-| Claude Opus 5.5 | 0.951 | 0.950 | 8/8 |
-| GPT-6.2 Astra | 0.857 | 1.000 | 6/8 |
-| Gemini 4 Neon | 0.850 | 0.989 | 7/8 |
+| Rank | Model | MIX v2 | Δ vs v1 (pt) | Scaled AA | Measured |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1 | GPT-6.3 Astra | 1.050 | +0.1 | 1.029 | 7/8 |
+| 2 | GPT-6.2 Astra | 1.026 | +13.0 | 1.000 | 6/8 |
+| 3 | Gemini 4 Neon | 1.010 | +13.7 | 0.989 | 7/8 |
+| 4 | Claude Fable 5.2 | 1.000 | 0.0 | 1.000 | 7/8 |
+| 5 | Gemini 4 Carbon | 0.971 | +13.2 | 0.966 | 7/8 |
+| 6 | Claude Opus 5.5 | 0.943 | -2.8 | 0.950 | 8/8 |
+| 7 | Gemini 4 Hydrogen | 0.930 | +15.4 | 0.869 | 6/8 |
+| 8 | GPT-6.2 Sol | 0.920 | +15.7 | 0.920 | 6/8 |
+| 9 | Claude Sonnet 5.5 | 0.914 | +8.1 | 0.880 | 7/8 |
+| 10 | GPT-6 Astra | 0.877 | +6.7 | 0.914 | 6/8 |
+| 11 | GPT-6.1 Sol | 0.819 | +9.5 | 0.879 | 6/8 |
+| 12 | Gemini 4 Argon | 0.795 | +12.6 | 0.812 | 7/8 |
+| 13 | Claude Fable 5.1 | 0.750 | +3.9 | 0.792 | 6/8 |
+| 14 | Claude Haiku 5.5 | 0.737 | +16.5 | 0.587 | 7/8 |
+| 15 | Grok 4.7 | 0.681 | +12.3 | 0.568 | 8/8 |
+| 16 | Muse Spark 1.3 | 0.623 | +9.3 | 0.589 | 7/8 |
+| 17 | GLM-5.3 | 0.562 | +6.6 | 0.507 | 7/8 |
+| 18 | GPT-6 Luna | 0.532 | +12.3 | 0.448 | 6/8 |
+| 19 | GLM-5.3 Flash | 0.387 | +1.6 | 0.446 | 6/8 |
 
-These results use the original weights, recommended estimates and the Claude Fable 5.2 anchor. VCB now uses v1.1.1 and AA Intelligence uses v5.0.2. Changes across snapshots can reflect grading revisions and coverage.
+FC 32.46% · CB 31.70% · SWE 4.51% · TB 7.73% · VCB100 10.62% · FSWE 3.72% · VCB 6.25% · PB 3.01%
+
+Both formulas use this snapshot, recommended estimates and Claude Fable 5.2 = 1. The difference isolates the formula change. AA is a separate reference.
+<!-- END BOARD -->
+
+## Release dates and raw scores
+
+[![Model release date versus raw score](docs/releases.png)](21BenchMixIndex.html#distribution)
+
+In Distribution, each dot pairs a release date with the RAW score computed on this snapshot. Blue marks six or more measured inputs. Orange marks lower coverage. Select a dot or use the arrow keys to inspect a model. The date links to its source. Changing the display scale leaves the points in place. Weights and imputation change the scores. Choose all releases or follow the current filters.
+
+## How MIX v2 weights the benchmarks
+
+One function multiplies task priority by a task privacy factor and a revision activity factor, then normalises all eight weights together. Private tasks receive a factor of 1.25 and public tasks 0.75. Each material revision has a four-month half-life. Adding models, changing prices or regrading existing answers does not count. Expand the [weight details](docs/weights.png) for the evidence and calculation.
+
+FC and TB first use the standalone AA evaluation for the exact release and effort. The same versioned metric on the AA leaderboard or model page fills gaps. Estimates carry half weight. A missing CursorBench score redistributes its weight. See [formulas, sources and reproduction](docs/snapshot.md).
 
 ## Explore in 3D
 
 Waves fill the window on first visit. Drag to rotate, tap to send out a ripple and double-click to reset. As you scroll, the surface flows behind the glass panels and the navigation highlight follows your position. The three pins show the highest MIX scores in the current selection. Select a pin to inspect the calculation.
 
-[![Compare two models across eight benchmarks](docs/spectrum.png)](21BenchMixIndex261212.html)
+[![Compare two models across eight benchmarks](docs/spectrum.png)](21BenchMixIndex.html)
 
 - **Compare scores** — Open **Overlay models**, or select **3D spectrum** in Compare to bring your pair into the viewer. Cyan represents A and pink represents B. The first comparison highlights the largest gap between measured scores. Select a band or press the left and right arrows to see both values and the gap in percentage points. You can swap the two models or select another pair.
 - **Read the curves** — Each band corresponds to a benchmark. The front markers share a 0–100% scale. The ripples behind them illustrate depth. Hollow markers and ≈ identify estimates. Gaps and dashes indicate missing or fallback inputs.
@@ -39,13 +70,13 @@ Waves fill the window on first visit. Drag to rotate, tap to send out a ripple a
 
 ## Explore
 
-- **Index** — Press `/` to search or filter by lab and coverage. Blue bars show MIX. Orange markers show scaled AA and can be hidden using the legend. Select a model row to inspect the calculation.
-- **[Metrics](docs/metrics.png)** — Select a percentage to edit it. Enter saves and Esc cancels. Column headings link to the benchmark guide. Fit details list the source and conservative floor for each estimate.
+- **Index** — Press `/` to search or filter by lab and coverage. Blue bars show MIX. Use the legend to switch between scaled AA and v1. Select a model to inspect contributions, effective weights and sources.
+- **[Metrics](docs/metrics.png)** — Select a percentage to edit it. Enter saves and Esc cancels. Sort by a column heading or select ↗ to open the benchmark guide. Fit details list the source and conservative floor for each estimate.
 - **[Compare](docs/compare.png)** — Select two models and compare all eight inputs with a radar plot and paired bars. Select an axis or metric to see the gap in percentage points. Gaps in the outline indicate missing or fallback values.
-- **Weights** — Try the maintenance, web or terminal presets, or tune six weights and two multiplier coefficients. The panel shows the three largest changes relative to the original weights. Cancel restores the prior settings.
+- **Weights** — Try the maintenance, web or terminal presets, or tune all eight weights. The panel shows the three largest changes relative to the published weights. Cancel restores the prior settings.
 - **[Distribution](docs/distribution.png)** — Explore MIX or Δ AA across the entire pool or the current selection. Select a bin or use the arrow keys to inspect its members.
 - **Preferences** — Use the gear for normalisation, imputation, chart style, local font, size, weight and scenario date. The header switches language and theme.
-- **Save and export** — Weights, edits and custom models are stored in the current browser per snapshot. CSV exports include the visible rows, settings, AA variants and missing inputs. Resetting the snapshot requires two clicks.
+- **Save and export** — Weights, edits and custom models are stored in the current browser per snapshot. CSV exports include the visible rows, release dates, settings, AA variants, missing inputs, sources and effective weights. Resetting the snapshot requires two clicks.
 
 ## Data and licensing
 

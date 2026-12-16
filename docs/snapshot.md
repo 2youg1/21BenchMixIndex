@@ -1,63 +1,113 @@
-# 2026.12.12 数据记录 · Snapshot notes
+# MIX v2 · 数据与计算方法
 
-核对时间为 2026-12-12 04:46–04:49 JST（2026-12-11 19:46–19:49 UTC）。日期表示抓取与核对时间，原始评测的发布时间各不相同。页面离线计算，不自动跟踪上游。
+[本期主表](../README.md) · [离线页面](../21BenchMixIndex.html) · [原始数据](../data/snapshot.json) · [计分代码](../scripts/scoring.mjs) · [English overview](#english-overview)
 
-The data was checked on December 12 in Japan. The HTML contains a fixed snapshot. Provider pages can change after publication.
+## 如何读图
 
-## 计分 · Calculation
+[![模型发布日期与原始分](releases.png)](../21BenchMixIndex.html#distribution)
 
-Each input is a fraction in [0, 1]. The original coefficients and anchor are unchanged.
+横轴按模型发布日等距计时，纵轴是用本期数据与同一套权重算出的原始分 RAW。每个点代表一个版本。图中较早的模型也使用今天这份快照里的读数，不能据此还原其发布当天的成绩。日期来自 AA 对应型号页的 `releaseDate`，点击图中选中模型的日期可以核对。
+
+蓝点表示至少六项实测，橙点表示覆盖不足。默认展示全部候选，可切换到当前筛选结果。点击、触摸或用左右键切换模型，Home 和 End 跳到首尾，回车查看分项。调权、改分和更改拟合策略会重算纵坐标，切换归一化只改变旁边的 MIX。未填写发布日期的自定义模型不进入散点图。
+
+## 八项权重共用一个函数
+
+`B` 是本版对不同开发任务的优先级。优先考虑代码库开发和真实编辑会话，因此给 FC 和 CB 较高的起点。`P` 取决于实际题目是否公开。完整题库未公开取 1.25，已公开取 0.75。公开仓库上未发布的任务可归入私有题库，公开题目即使隐藏测试仍归入公开题库。
+
+`m` 是一次题库更新距快照的月数。每个月最多计一次，包含首次采用、新题或实质改写需求。新增模型、调价、换裁判或只改验证器不计。将更新记录按四个月的半衰期相加，近期多次换题会加分，单次更新的额外收益逐渐减小。
 
 ```text
-BASE = 0.35 FC + 0.20 CB + 0.15 SWE + 0.15 TB + 0.10 VCB100 + 0.05 FSWE
-MULT = 0.8 + 0.10 VCB + PB
-RAW  = BASE × MULT
+Aᵢ = Σ 2^(−m/4)
+Wᵢ = Bᵢ × Pᵢ × [0.7 + 0.8 × (1 − exp(−Aᵢ/1.5))]
+wᵢ = Wᵢ / Σ Wⱼ
+```
+
+活跃度乘数从 0.7 趋近 1.5。用最大余数法把总权重分成 10,000 个基点，页面、CSV 和主表均使用这组百分比。优先级与函数参数体现本版的设计选择，未用模型排名拟合，也没有单项保底。题库公开程度和更新月份的证据见 [benchmarks.json](../data/benchmarks.json)。
+
+### 2026-12-16 算例
+
+| 指标与成绩来源 | 取值 | B | 题库 | 2026 年计入月份 | 发布权重 | 实测模型 |
+| --- | --- | ---: | --- | --- | ---: | ---: |
+| [FC · FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0) | AA 单项 | 27 | 私有 | 10、11 | 32.46% | 31 |
+| [CB · CursorBench 4.1](https://cursor.com/cursorbench) | 同版本各档最高分 | 24 | 私有 | 3、5、7、9、11 | 31.70% | 17 |
+| [SWE · SWE-Atlas-QnA-AA](https://artificialanalysis.ai/agents/coding-agents) | 指定代理配置的平均得分 | 9 | 公开 | 5 | 4.51% | 31 |
+| [TB · Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalbench-4-1) | AA 单项 | 11 | 公开 | 5、8、9 | 7.73% | 31 |
+| [VCB100 · VCB 1–100 v1.1](https://www.vals.ai/benchmarks/vcb-1-100-v1-1) | 迭代需求准确率 | 9 | 私有 | 9、11 | 10.62% | 9 |
+| [FSWE · FrontierSWE v2](https://www.frontierswe.com/) | Proximus，34 题 mean@5 | 6 | 公开 | 4、9 | 3.72% | 16 |
+| [VCB · Vibe Code Bench v1.1.1](https://www.vals.ai/benchmarks/vibe-code-v1-1-1) | OpenHands 从零构建应用得分 | 8 | 私有 | 2 | 6.25% | 31 |
+| [PB · ProgramBench](https://www.vals.ai/benchmarks/programbench) | 全部测试通过的任务比例 | 6 | 公开 | 5 | 3.01% | 15 |
+
+[AA 方法与变更记录](https://artificialanalysis.ai/methodology/coding-agents-benchmarking)中的 TB 4.1 沿用原题，VCB 1.1.1 对旧应用重判，两项均未增加 11 月的换题记录。另见 [VCB 1–100 初版](https://www.vals.ai/benchmarks/vcb-1-100)、[FrontierSWE 更新说明](https://www.frontierswe.com/blog)和 [ProgramBench 公开题库](https://github.com/facebookresearch/ProgramBench)。
+
+## 从分项算到总分
+
+每项读数 `X` 取 0–1。`Q` 决定一项数据在当前模型的权重。默认主表要求至少六项实测，覆盖率在拟合之前计算。每个模型的有效权重随缺失项变化，点开模型可查看实际占比和对 RAW 的贡献。
+
+| 输入状态 | X | Q |
+| --- | --- | ---: |
+| 实测，包括真实零分 | 发布值 | 1 |
+| 个人试算时手动填写 | 手填值 | 1 |
+| VCB100、FSWE 或 PB 拟合 | 参考模型的实测值或保守下限 | 0.5 |
+| 缺少 CB | 权重按比例转移给其余有效项 | 0 |
+| 除 CB 外无拟合或选择按零计 | 0 | 1 |
+
+```text
+RAW  = Σ(wᵢ × Qᵢ × Xᵢ) / Σ(wᵢ × Qᵢ)
 MIX  = RAW / RAW(Claude Fable 5.2)
 AA′  = AA / AA(Claude Fable 5.2)
 Δ AA = 100 × (MIX − AA′)
 ```
 
-- **170 / 232** 个分项有实测值。其余 62 项中，13 项 CB 触发回退，49 项提供了带来源的拟合建议。29 个 AA 对照分独立于八项输入。
-- **18 / 29** 个模型至少六项实测，默认进入主表。其中 Claude Opus 5.5 和 Grok 4.7 八项均有实测。缺测数量在拟合之前计算。
-- **CB** 缺失时将对应权重按 2∶1∶1 转给 FC、TB 和 FSWE。PB、VCB100、FSWE 采用同系列、邻近档或下限估计。保守下限沿用 0%、19.83% 和 4.1%。可切换为按零计或手动输入。
-- **显示精度**　页面用未舍入的 MIX 和同尺度 AA 计算差值，两列各显示三位小数。显示相同不代表原始数值相同。例如 GPT-6.2 Astra 的 AA 为 62.189，除以 62.217 后显示为 1.000。
-- **试算**　仓库维护、Web 开发、终端任务是可修改的示例权重。变化量比较同一数据、同一拟合与归一化设置下个人权重和原版权重的结果。预设不改变发布读数。
+分母为零时 RAW 记 0。VCB100、FSWE、PB 的预设下限分别为 19.83%、4.10%、0%。AA Intelligence Index v5.0.2 只用于对照。页面也能将两列分别除以各自最高分，或直接显示 RAW 与 AA/100。各项差值均在显示舍入前计算。
 
-## 评测来源 · Sources
+### 如何核实 AA 和相近型号
 
-| 输入 / Input | 来源 / Source | 采用口径 / Selection |
-| --- | --- | --- |
-| FC · SWE · TB | [AA Coding Agent v2.1](https://artificialanalysis.ai/agents/coding-agents) · [Method](https://artificialanalysis.ai/methodology/coding-agents-benchmarking) | Mean reward for FrontierCode-AA 2.0, SWE-Atlas-QnA-AA and Terminal-Bench 4.1 in the same agent run configuration. Rounded to four decimals. |
-| CB | [CursorBench 4.1](https://cursor.com/cursorbench) | Highest listed effort score for each release. One decimal in percent. |
-| VCB100 | [VALS VCB 1–100 v1.1](https://www.vals.ai/benchmarks/vcb-1-100-v1-1) | Accuracy for extending an existing app. |
-| FSWE | [FrontierSWE v2](https://www.frontierswe.com/) · [Changes](https://www.frontierswe.com/changelog) | All models, Proximus, mean@5 across 34 tasks. One decimal in percent. |
-| VCB | [VALS Vibe Code Bench v1.1.1](https://www.vals.ai/benchmarks/vibe-code-v1-1-1) | OpenHands, score for building an app from scratch. |
-| PB | [VALS ProgramBench](https://www.vals.ai/benchmarks/programbench) | Accuracy, fully resolved tasks. All VALS scores use two decimals in percent. |
-| AA | [AA Intelligence v5.0.2](https://artificialanalysis.ai/leaderboards/models) · [Method](https://artificialanalysis.ai/methodology/intelligence-benchmarking) | Same effort as the selected AA coding run where available. Three decimals on the 0–100 scale. Used only for comparison. |
+- FC、TB 优先查独立评测页。单项页没有对应档位时，按同一版本与推理档位查 [AA 模型榜](https://artificialanalysis.ai/leaderboards/models) 的 `frontiercode-2-0`、`terminalbench-4-1`，再查具体型号页的 `frontierCode20`、`terminalBench41`。2026-12-16 这两项各有 18 条来自单项页、3 条来自榜单、10 条来自型号页。每条记录的 `sources` 保存最终出处。
+- SWE 采用 [AA 编码代理榜](https://artificialanalysis.ai/agents/coding-agents)中指定代理的 `swe-atlas-qna` 子项。代理跑出的 FC、TB 不补入单项。不同评测的框架、推理预算和判分方法仍有差异。
+- [模型清单](../data/catalog.json)区分版本、档位、代理、发布日期和拟合参考。不同后缀的成绩只在明确列为参考时用于估计。没有匹配的成绩记 `null`，实测零分保留为 `0`。
 
-[Terminal-Bench](https://www.tbench.ai/) 的独立榜单仅用于了解任务。TB 分项来自 AA 的三次尝试平均值。不同评测方的代理框架和推理预算不完全一致。
+**DeepSeek V4.1 Flash 1214** 在 2026-12-16 有四项实测，FC 28.40%、SWE 63.44%、TB 53.03%、VCB 72.93%。[AA 型号页](https://artificialanalysis.ai/models/deepseek-v4-1-flash)给出的通用指数为 40.642。[VALS 的 1214](https://www.vals.ai/models/deepseek_deepseek-v4.1-flash-1214) 与 [1017](https://www.vals.ai/models/deepseek_deepseek-v4.1-flash-1017)、[无后缀版本](https://www.vals.ai/models/deepseek_deepseek-v4.1-flash)分开处理。
 
-AA 的当前榜单会隐藏部分历史型号。下列对照值来自对应的 AA 模型页，均使用 v5.0.2。
+本例中 CB 缺失，VCB100、FSWE、PB 的参考值分别为 26.15%、14.80%、0.50%。有效权重归一前总计 59.625 个百分点。由此算得 RAW 0.375824，除以 Fable 5.2 的 0.554189 得到 MIX 0.678。选择「全部模型」可以查看这一行。
 
-| AA model page | AA | AA model page | AA |
-| --- | ---: | --- | ---: |
-| [Fable 5.1](https://artificialanalysis.ai/models/claude-fable-5-1) | 49.278 | [GPT-6 Astra](https://artificialanalysis.ai/models/gpt-6-astra) | 56.854 |
-| [GPT-6.1 Sol](https://artificialanalysis.ai/models/gpt-6-1-sol) | 54.659 | [GLM-5.3](https://artificialanalysis.ai/models/glm-5-3) | 31.552 |
-| [Muse Ember](https://artificialanalysis.ai/models/muse-ember) | 36.092 | [Muse Spark 1.3](https://artificialanalysis.ai/models/muse-spark-1-3) | 36.617 |
-| [Step 5 Preview](https://artificialanalysis.ai/models/step-5-preview) | 28.516 | [Qwen3.8 Max 0902](https://artificialanalysis.ai/models/qwen3-8-max) | 33.686 |
+### 同一批数据比较新旧公式
 
-## 本期变化 · Release notes
+```text
+BASE₁ = 0.35 FC + 0.20 CB + 0.15 SWE + 0.15 TB + 0.10 VCB100 + 0.05 FSWE
+RAW₁  = BASE₁ × (0.8 + 0.10 VCB + PB)
+Δ v1  = 100 × (MIX₂ − MIX₁)
+```
 
-1. **模型池**　保留原有 25 个模型的 AA Coding Agent 配置。新增 GPT-6.1 Sol、GPT-6.1 Terra、GLM-5.3 Flash 和 Muse Ember 1.1。Claude Fable 5.2 继续使用 Claude Code xhigh。每个模型的配置可在详情页和 CSV 中核对。
-2. **VCB**　VALS 在 11 月 23 日发布 v1.1.1，对原有应用重新评分，改为所有 UI 子步骤全部通过，并增加失败复核。12 月 9 日的榜单覆盖全部 29 个候选。跨版本差值包含判分变化。
-3. **实测补齐**　GPT-6.2 Astra、GPT-6.2 Sol 和 GPT-6 Luna 增加 CB 实测。Gemini 4 Neon 增加 VCB100 和 FSWE，Muse Wonder 增加 FSWE。对于缺少 PB 的 Gemini 4 型号，参考同系列 Argon 的 2.50%。
-4. **型号匹配**　Wonder Full 与 Wonder 分开处理。PB 只有 Wonder Full 的 0.50% 可核对，Wonder 按同族拟合。DeepSeek V4.1 Flash 1017 和 Qwen3.8 Max 0902 未匹配到同版本 PB，未标版本的 0.50% 和 0.00% 仅用于拟合。零分与缺测分开记录。
-5. **暂未计分**　GPT-6.3 Astra 的 VALS VCB、VCB100 和 PB 分别为 85.22%、49.28% 和 18.50%。本次核对时缺少 AA Coding Agent 的 FC、SWE 和 TB，未混用其他版本的成绩。
+v1 在缺少 CB 时用 0.5 FC + 0.25 TB + 0.25 FSWE，拟合值按全权计入。两版使用同一批读数、同一拟合选项和各自的 Fable 分母，差值只表示计算方法造成的变化。
 
-The pool includes 29 releases with the three AA coding components and an OpenHands VCB result. Of 232 inputs, 170 are observed, 13 use CB weight redistribution and 49 have documented estimates. The default board needs at least six observations. VCB v1.1.1 regraded existing apps, so a score change across snapshots may reflect the grader. Scores borrowed across model versions are estimates. GPT-6.3 Astra is pending its three AA coding results.
+2026-12-16 共 31 个模型和 248 个分项，其中 181 个实测、14 个 CB 回退、53 个拟合。19 个模型进入主表。推荐拟合下前三名为 GPT-6.3 Astra、GPT-6.2 Astra、Gemini 4 Neon。改用保守下限后，第二、第三名对调。比较接近的模型时应同时核对覆盖率与拟合策略。
 
-## 复算 · Reproduction
+## 复算与自动更新
 
-在 [HTML](../21BenchMixIndex261212.html) 中查找 `INITIAL_MODELS`。每行对应一个模型，`metrics` 保存原始分项，缺测为 `null`，`suggest` 保存推荐值、下限和来源。用未改分的浏览器打开文件，选「全部模型」再导出 CSV，即可取得完整候选池的试算结果。CSV 中 `~` 表示拟合，`FALLBACK` 表示 CB 权重转移，`Missing_keys` 记录缺测的原始字段。
+浏览 [HTML](../21BenchMixIndex.html) 无需网络。维护数据需要 Node.js 22 或更高版本及 curl，无需安装 npm 依赖。在仓库根目录运行以下命令。
 
-Search for `INITIAL_MODELS` in the HTML for the original measurements, effort labels and fit sources. Select **All models** in a fresh browser profile and export CSV to reproduce all results. A tilde means estimated. FALLBACK indicates CB redistribution. Missing_keys lists gaps before estimation.
+```sh
+# 联网读取各榜并重建页面和主表
+node scripts/refresh.mjs
+
+# 只用仓库内的数据重新生成
+node scripts/build.mjs
+
+# 检查生成文件并运行离线测试
+node scripts/build.mjs --check
+node --test tests/*.test.mjs
+```
+
+[GitHub Actions](../.github/workflows/refresh.yml) 在默认分支每天 21:23 UTC（次日北京时间 05:23）计划执行，也支持手动运行。读数、来源或拟合参考变化，以及进入新月份时会更新快照。快照日期按日本时间记录。同月无变化时保留原日期。拉取请求只执行校验。自动提交需要仓库允许工作流写入默认分支。
+
+- 新实测会替代旧拟合，达到六项即进入主表。新型号、代理映射与实质换题记录由维护者核对后写入清单。网页个人试算不会回写仓库。
+- 如果检测到版本标识变化、已有成绩消失、冲突或越界，脚本停止发布并在日志提示检查。上游网页结构变化时应先核对 [解析代码](../scripts/sources.mjs)。
+- 如需导出完整快照，恢复默认设置，选择「全部模型」并导出 CSV。`~` 表示拟合，`FALLBACK` 表示 CB 回退，`Missing_keys` 记录拟合前的缺项。CSV 还包含发布时间、来源、有效权重和 v1 对照结果。
+
+## English overview
+
+The scatter plot shows the release date reported by AA and the pre-normalisation score under one common snapshot. Each dot is a model release. Select a point to inspect its inputs and sources. Changing the display scale leaves RAW unchanged.
+
+MIX v2 multiplies task priority by a private or public task factor (1.25 or 0.75) and a bounded activity factor. Distinct months with new or materially revised tasks have a four-month half-life. Estimates receive half weight. A missing CursorBench score redistributes its share across the remaining inputs. The main board requires six observed scores. AA Intelligence is a separate reference.
+
+FC and TB prioritise standalone AA evaluations, then the exact version and effort on the AA leaderboard or model page. SWE uses the named coding agent. The scheduled workflow refreshes approved releases daily and recalculates weights each month. New releases and task revisions require a catalog review. The dated example above records the first v2 snapshot. See the [English board](../README.en.md) for current results.

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- 数据快照日期（YY/MM/DD，日本时间） -->
-  <meta name="release-date" content="26/12/12">
+  <meta name="release-date" content="26/12/16">
   <title>编码模型混合指数 · Coding Model Mixture Index</title>
-  <meta name="description" content="一个编码模型混合指数：把 AA Coding Agent、VALS、CursorBench、FrontierSWE 与 ProgramBench 的公开数据压成一个可复算的决策工具。">
+  <meta name="description" content="汇总八项编码评测，查看模型发布日期与原始分的分布，比较分项实测、权重和 MIX 排名。">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#060911">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%232758ff' d='M0 21 8 3h5L5 21zm7 0L15 3h5l-8 18zm7 0 5.5-12.5L24 21h-5l-.8-2.5-1 2.5z'/%3E%3C/svg%3E">
@@ -252,7 +252,7 @@ h1::after { content:""; display:inline-block; margin-left:.13em; width:.155em; h
 .segments .manual,.segments .filled,.table-legend :is(.manual,.filled) { background:var(--info) }
 .table-legend .fallback { background:var(--border) }
 .solo .chart-row,.solo .chart-scale { --columns:50px var(--model) 1fr var(--number) var(--coverage) 28px }
-.solo :is(.aa-score,.delta,.chart-aa,[data-sort=aa],[data-sort=gap]) { display:none }
+.solo :is(.aa-score,.delta,.chart-aa,[data-sort=aa],[data-sort=gap],[data-sort=legacy],[data-sort=shift]) { display:none }
 .style-lollipop .chart-track,.style-tick .chart-track { height:3px }
 .style-lollipop .chart-bar,.style-tick .chart-bar { position:relative }
 .style-lollipop .chart-bar::after,.style-tick .chart-bar::after { content:''; position:absolute; right:0; top:50%; transform:translate(50%,-50%); width:13px; height:13px; border-radius:50%; background:var(--bar-end) }
@@ -392,7 +392,6 @@ details[open]>summary::after { transform:rotate(225deg); margin-bottom:-4px }
 .weight-track,.break-track { height:6px; background:var(--track); border-radius:4px }
 .weight-track i,.break-track i { display:block; width:var(--w); height:100%; background:var(--c); border-radius:4px }
 .weight-track i { background:var(--accent) }
-.weight-row:nth-last-child(-n+2) i { background:var(--aa) }
 .prose,.notes p,.bench-body,.insight-callout,.method-note { line-height:1.9; font-size:14px; color:var(--text) }
 .prose b { color:var(--ink); font-weight:650 }
 .prose p+p,.scope-note p+p { margin-top:12px }
@@ -495,10 +494,8 @@ label,input { accent-color:var(--accent) }
 .weight-field { display:grid; align-items:center; grid-template-columns:110px 1fr 82px; gap:12px; font-size:13px; font-weight:590; padding-block:4px }
 .weight-field>span { display:flex; justify-content:space-between; align-items:center }
 .weight-field small { font:10px var(--mono); color:var(--muted) }
-.weight-field:nth-child(7) { margin-top:6px; border-top:1px dashed var(--border); padding-top:10px }
 .weight-field input[type=range] { margin-inline:0; width:100%; cursor:ew-resize }
 .weight-field input[type=number] { font-size:13px; font-weight:500; height:32px }
-.weight-field:nth-last-child(-n+2) input { accent-color:var(--aa) }
 .weight-footer { color:var(--muted); font-size:13px; margin:6px 0 10px }
 .weight-footer .btn { color:var(--accent); padding-right:0 }
 #impact { padding:15px; border-radius:12px; background:var(--shade); font-size:13px }
@@ -522,7 +519,6 @@ label,input { accent-color:var(--accent) }
 
 /* Motion and controls */
 input[type=range] { --slider:var(--accent); appearance:none; background:linear-gradient(to right,var(--slider) var(--pct,0%),var(--border) var(--pct,0%)) center/100% 5px no-repeat; border:0; border-radius:4px; height:28px; cursor:pointer }
-.weight-field:nth-last-child(-n+2) input { --slider:var(--aa) }
 input[type=range]::-webkit-slider-thumb { appearance:none; width:17px; height:17px; border-radius:50%; background:var(--surface); border:3px solid var(--slider); box-shadow:0 2px 5px #21345720; transition:transform .15s }
 input[type=range]:active::-webkit-slider-thumb { transform:scale(1.15) }
 input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:var(--surface); border:3px solid var(--slider) }
@@ -758,7 +754,7 @@ input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%
 
 @media (max-width:540px) {
   :root { --pad:14px }
-  .view-tabs .ico,.chart-row .aa-score,.chart-scale [data-sort=aa] { display:none }
+  .view-tabs .ico,.chart-row .aa-score,.chart-scale :is([data-sort=aa],[data-sort=legacy]) { display:none }
   .board { --columns:26px minmax(0,1fr) 54px 60px }
   .hero-meta>span { padding-right:9px; margin-right:9px }
   #metric-table tr>:nth-child(2) { padding-inline:8px }
@@ -1473,6 +1469,203 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
 }
 
 
+
+/* MIX v2 · task histories and comparison controls */
+.eyebrow b { font:600 11px var(--mono); text-transform:none; letter-spacing:0; border:1px solid var(--glass-line); border-radius:6px; padding:2px 6px; background:var(--tint) }
+#weight-lens { font-variant-numeric:tabular-nums; border-bottom:1px solid var(--line); scroll-margin-top:calc(var(--header) + 32px) }
+#weight-lens summary { display:flex; align-items:center; gap:21px; min-height:47px; padding:9px var(--pad); font-size:12px; color:var(--muted); list-style:none; cursor:pointer }
+#weight-lens summary::after {display:none}
+#weight-lens summary::-webkit-details-marker {display:none}
+#weight-lens summary:hover,.weight-row:hover { background:var(--tint) }
+#lens-name { font:650 12px var(--mono); color:var(--accent); white-space:nowrap }
+#lens-summary,#lens-summary span,.lens-toggle,#lens-tabs span { display:flex; align-items:center; gap:7px }
+#lens-summary {gap:20px}
+#lens-summary i,#lens-tabs i {width:7px;height:7px;border-radius:50%;background:var(--tone)}
+#lens-summary b { color:var(--ink); font-weight:610 }
+.mix-strip { flex:1; display:flex; gap:3px; height:6px; border-radius:8px; overflow:hidden }
+.mix-strip i { border-radius:3px }
+.lens-toggle { font-weight:580; color:var(--accent); margin-left:auto }
+.lens-toggle svg { width:14px; height:14px }
+#weight-lens[open] summary svg { transform:rotate(180deg) }
+.lens-body {padding:6px var(--pad) 19px}
+#lens-tabs {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+#lens-tabs button {display:grid;justify-items:start;text-align:left;justify-content:stretch;gap:6px;padding:12px 14px;border-radius:12px;background:var(--track);border:1px solid transparent}
+#lens-tabs button:is(:hover,[aria-pressed=true]) {background:color-mix(in srgb,var(--tone) 13%,transparent);border-color:color-mix(in srgb,var(--tone) 70%,transparent)}
+#lens-tabs span {font:550 12px var(--mono);color:var(--text)}
+#lens-tabs b {font-size:17px;font-weight:630;color:var(--ink)}
+#lens-readout,.lens-calculation,.lens-actions {display:flex;align-items:center;gap:18px}
+#lens-readout {justify-content:space-between;margin-top:17px;color:var(--text);font-size:13px;line-height:1.55}
+#lens-readout p {margin:10px 0 2px}
+#lens-readout small,.lens-calculation span {color:var(--muted);font-size:12px}
+.lens-calculation {gap:22px;flex-wrap:wrap}
+.lens-calculation b {margin-left:8px;color:var(--ink);font:600 13px var(--mono)}
+.lens-calculation span:last-child b,.lens-actions a,.formula-link,.source-list a,[data-expand] {color:var(--accent)}
+.lens-actions {flex:none}
+.lens-actions .btn {font-size:12px}
+#old-legend i {width:3px;height:13px;background:var(--v1)}
+#old-legend[aria-pressed=false] {opacity:.72}
+#old-legend[aria-pressed=true] {color:var(--v1)}
+.board {--v1:#8c4bd3}
+[data-theme=dark] .board {--v1:#d7a2ff}
+.chart-wrap.legacy {--aa-color:var(--v1)}
+.chart-wrap.legacy .aa-score {color:var(--v1)}
+.chart-legend {gap:13px; margin-right:4px}
+.sort-reading {color:var(--accent);margin-left:auto;font-size:11px}
+#metric-table {position:relative;max-height:74vh;scroll-padding-inline-start:min(170px,40vw)}
+#metric-table thead th {position:sticky;top:0;z-index:2;background:var(--shade)}
+#metric-table thead th:nth-child(2) {z-index:3}
+#metric-table .metric-head {padding:6px 8px}
+.metric-head a {display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.metric-head a:hover,.th-sort:hover {color:var(--accent)}
+.metric-sorted,.metric-head.sorted {background:var(--tint)}
+.th-sort {font-weight:620;font-size:12px;min-height:22px}
+#metric-table .arrow {font-size:11px}
+.chart-empty button {min-height:34px}
+.v2-equation {line-height:2.05;white-space:normal}
+#published-weights .weight-row {grid-template-columns:57px minmax(15px,1fr) 60px;gap:5px;justify-items:stretch;padding:5px 0;text-align:left;border-radius:6px}
+#published-weights i {background:var(--c)}
+.formula-link {display:inline-block;font-size:13px;margin-top:18px}
+#weight-fields .weight-field {grid-template-columns:122px minmax(0,1fr) 82px}
+#weight-fields .weight-field small {display:block;color:var(--accent)}
+.break-row {grid-template-columns:56px 1fr 47px 52px;gap:6px;font-variant-numeric:tabular-nums}
+.break-row span:nth-child(3) {color:var(--muted);text-align:right}
+.source-list {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px;margin-top:14px}
+.source-list a:hover,.formula-link:hover,.lens-actions a:hover {text-decoration:underline}
+@media(max-width:1160px) {
+ #lens-tabs button {padding:10px}
+ .chart-legend {gap:10px;margin-right:0}
+ .chart-legend button {font-size:11px}
+ .filters .search-field {width:145px}
+}
+@media(max-width:960px) {
+ #lens-tabs {grid-template-columns:repeat(4,minmax(0,1fr))}
+ #lens-readout {display:block}
+ .lens-actions {justify-content:space-between;margin-top:14px}
+ #weight-lens summary {gap:14px}
+}
+@media(max-width:700px) {
+ .filters .search-field {width:auto}
+ #weight-lens summary {min-height:43px;gap:10px;flex-wrap:wrap;font-size:11px}
+ #lens-summary {gap:10px}
+ #lens-name {font-size:11px}
+ #lens-summary span,.lens-toggle {gap:4px}
+ #private-share {display:none}
+ #mix-strip {order:5;flex-basis:100%;height:4px;gap:2px}
+ #lens-tabs button {padding:9px 6px;gap:3px;border-radius:8px}
+ #lens-tabs b {font-size:13px}
+ #lens-tabs span {font-size:10px;gap:4px}
+ .lens-body {padding-top:9px}
+ .lens-calculation {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .lens-calculation span {display:flex;justify-content:space-between;align-items:center;padding-right:8px}
+ #lens-readout small {font-size:10px}
+ .lens-calculation b {margin-left:3px;font-size:11px}
+ #weight-fields .weight-field {grid-template-columns:100px minmax(0,1fr) 68px;gap:8px}
+ .chart-legend {gap:16px}
+ .chart-legend button {height:28px}
+ .break-row {gap:4px;font-size:11px}
+ #metric-table tr>:nth-child(2) {padding-inline:8px}
+ #metric-table .model-name {max-width:31vw}
+}
+@media(max-width:385px){
+ #lens-name {display:none}
+ #lens-tabs {gap:4px}
+ #lens-tabs i {width:4px;height:4px}
+ #lens-tabs b {font-size:12px}
+ #lens-readout .lens-actions {gap:7px}
+ #weight-fields .weight-field {grid-template-columns:94px minmax(0,1fr) 60px}
+ .chart-legend {gap:10px}
+}
+
+
+/* Release date × pre-anchor score */
+#time-card { padding:var(--pad); margin-bottom:20px; --time-blue:#3166ee; --time-amber:#bf6810; --time-edit:#7743cc; font-variant-numeric:tabular-nums }
+[data-theme=dark] #time-card { --time-blue:#70d5ff; --time-amber:#ffb15f; --time-edit:#c9a0ff }
+.time-heading,.time-heading label,.time-legend,.time-legend>span,.time-axis,.time-navigate,.time-model,.time-values {display:flex;align-items:center;gap:9px}
+.time-heading,.time-navigate,.time-axis,.time-values {justify-content:space-between}
+.time-heading h3 {font-weight:650;font-size:19px;letter-spacing:-.025em;margin-bottom:5px}
+.time-heading label {cursor:pointer;white-space:nowrap}
+.time-heading label,.time-legend,#time-count,.time-axis,.time-navigate,#time-omitted,#time-empty {font-size:12px;color:var(--muted)}
+#time-labels {accent-color:var(--accent);width:15px;height:15px}
+#time-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,26%);gap:var(--pad);margin-top:25px}
+.time-graph {min-width:0}
+.time-legend {gap:20px;flex-wrap:wrap;justify-content:flex-end}
+.time-legend b {margin-right:auto;color:var(--text)}
+.time-legend i {width:9px;height:9px;border-radius:50%;background:var(--dot)}
+#time-card .main {--dot:var(--time-blue)}
+#time-card .partial {--dot:var(--time-amber)}
+#time-card .manual {--dot:var(--time-edit)}
+#release-plot {display:block;width:100%;height:318px;overflow:visible;touch-action:pan-y;outline-offset:4px}
+#release-plot text {font:11px var(--mono);fill:var(--muted);pointer-events:none}
+.time-grid line {stroke:var(--line)}
+.time-grid-v {stroke-dasharray:3 5}
+#release-plot .time-label {font:550 11px var(--font-sans);fill:var(--text);paint-order:stroke;stroke:var(--surface);stroke-width:3;stroke-linejoin:round}
+#release-plot [data-point] {fill:var(--dot);stroke:var(--surface);stroke-width:1.6}
+#release-plot [data-point].current {stroke:var(--ink);stroke-width:2}
+#time-cursor {fill:none;stroke:var(--accent);stroke-dasharray:4 4;opacity:.7}
+#time-ring {fill:color-mix(in srgb,var(--dot) 18%,transparent);stroke:var(--dot)}
+.time-axis {margin-top:10px}
+.time-axis b {white-space:nowrap;font-weight:550;color:var(--text)}
+#time-panel {min-width:0;display:flex;flex-direction:column;align-items:start;justify-content:center;border-left:1px solid var(--line);padding-left:var(--pad)}
+.time-navigate {width:100%;font-family:var(--mono);margin-bottom:18px}
+.time-navigate button {font-size:18px;background:var(--track)}
+.time-model {position:relative;max-width:100%;font-size:18px;letter-spacing:-.025em}
+.time-model strong {line-height:1.28;overflow-wrap:anywhere}
+.time-model select {opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.time-model:focus-within {outline:2px solid var(--accent);outline-offset:6px}
+.time-model .ico {flex:none}
+#time-logo {display:flex}
+#time-date {color:var(--muted);font-family:var(--mono);font-size:13px;margin-top:9px}
+#time-date[href] {color:var(--accent)}
+#time-date[href]::after {content:' ↗'}
+.time-values {width:100%;flex-wrap:wrap;margin:25px 0;gap:14px}
+.time-values>div:first-child {width:100%}
+.time-values>div {flex:1 0 auto}
+.time-values span {font-size:12px;color:var(--muted);display:block}
+.time-values b,.time-values strong {display:block;letter-spacing:-.04em;font-size:19px;font-weight:600;margin-top:3px}
+.time-values strong {font-size:40px;line-height:1.12;color:var(--accent)}
+#time-inspect {width:100%}
+#time-omitted:not(:empty),#time-empty {margin-top:18px}
+@media(max-width:920px) {
+ #time-layout {grid-template-columns:minmax(0,1fr)}
+ #time-panel {display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--line);border-left:0;padding:18px 0 0;align-items:center}
+ .time-model {grid-area:1/1/2/2;font-size:16px}
+ .time-navigate {grid-area:1/2/3/3;margin:0;gap:6px}
+ .time-values {grid-area:3/1/4/3;margin:16px 0}
+ .time-values>div:first-child {width:auto}
+ .time-values strong {font-size:25px}
+ #time-inspect {grid-column:1/-1}
+ #time-date {grid-area:2/1/3/2}
+}
+@media(max-width:550px) {
+ .time-heading h3 {font-size:16px;max-width:66vw}
+ .time-heading label {font-size:11px;gap:4px}
+ #time-count {font-size:10px}
+ .time-legend {font-size:10px;gap:6px 12px}
+ .time-legend>span {gap:5px}
+ #time-layout {margin-top:20px}
+ .time-axis {font-size:11px}
+ .time-navigate button {width:31px;height:31px}
+ .time-model {gap:6px;font-size:14px;padding-right:6px}
+ #time-logo .model-logo {width:18px;height:18px}
+ #time-ordinal {display:none}
+ .time-values {gap:6px}
+ .time-values span {font-size:11px}
+ .time-values strong {font-size:22px}
+ #release-plot {height:266px}
+ #release-plot text {font-size:10px}
+}
+
+
+
+:root #time-card {background-color:color-mix(in srgb, var(--surface) 85%, transparent)}
+.hist-head {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:20px var(--pad) 0;gap:9px}
+.hist-head h3 {font-size:17px;letter-spacing:-.02em}
+.hist-head #dist-value {width:auto}
+.hist-head #dist-value button {font-size:12px}
+#time-card #time-labels {cursor:pointer}
+#time-panel .time-model:focus-within {border-radius:6px}
+.chart-row .sort-reading {white-space:nowrap}
+#weight-lens .lens-body {background:linear-gradient(transparent,color-mix(in srgb,var(--surface) 60%, transparent))}
   </style>
 </head>
 <body id="top">
@@ -1561,10 +1754,10 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
   <section class="hero" aria-labelledby="hero-title">
     <div class="shell hero-inner">
       <div class="hero-copy">
-        <div class="eyebrow" data-i18n="hero.eyebrow">Coding Model Mixture Index</div>
+        <div class="eyebrow"><span data-i18n="hero.eyebrow">Coding Model Mixture Index</span><b>v2</b></div>
         <h1 id="hero-title" data-i18n="hero.heading">编码模型混合指数</h1>
         <div class="hero-meta">
-          <span><svg class="ico i-cube" aria-hidden="true"><use href="#icon-cube"/></svg><b id="hero-total-count">29</b><span data-i18n="models">个模型</span></span>
+          <span><svg class="ico i-cube" aria-hidden="true"><use href="#icon-cube"/></svg><b id="hero-total-count"></b><span data-i18n="models">个模型</span></span>
           <span><svg class="ico i-layers" aria-hidden="true"><use href="#icon-layers"/></svg><b>8</b><span data-i18n="metrics">项基准</span></span>
           <button data-dialog="release" type="button" data-i18n-attr="title:changes;aria-label:changes"><svg class="ico i-calendar" aria-hidden="true"><use href="#icon-calendar"/></svg><time data-release-date></time><svg class="ico i-corner" aria-hidden="true"><use href="#icon-corner"/></svg></button>
         </div>
@@ -1601,6 +1794,19 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
         <button class="btn btn-primary" id="open-weights" type="button" data-dialog="weight-settings"><svg class="ico i-weights" aria-hidden="true"><use href="#icon-weights"/></svg><span data-i18n="weights.title">调整权重</span></button>
       </div>
     </div>
+    <details id="weight-lens">
+      <summary>
+        <strong id="lens-name">MIX v2</strong>
+        <span id="lens-summary"></span>
+        <span class="mix-strip" id="mix-strip" aria-hidden="true"></span>
+        <span id="private-share"></span>
+        <span class="lens-toggle"><span data-i18n="lens.title"></span><svg class="ico i-down" aria-hidden="true"><use href="#icon-down"/></svg></span>
+      </summary>
+      <div class="lens-body">
+        <div id="lens-tabs" role="group" data-i18n-attr="aria-label:lens.title"></div>
+        <div id="lens-readout" aria-live="polite"></div>
+      </div>
+    </details>
     <div class="filters">
       <label class="search-field"><svg class="ico i-search" aria-hidden="true"><use href="#icon-search"/></svg><input id="model-search" type="search" data-i18n-attr="placeholder:find.search;aria-label:find.search" autocomplete="off"><kbd>/</kbd></label>
       <div class="select-wrap labs"><select id="lab-filter" data-i18n-attr="aria-label:find.lab"><option value="" data-i18n="find.allLabs"></option></select><svg class="ico i-down" aria-hidden="true"><use href="#icon-down"/></svg></div>
@@ -1609,6 +1815,7 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
       <div class="spacer"></div><button type="button" id="dual-chart" class="btn btn-ghost" data-waves hidden><svg class="ico i-wave" aria-hidden="true"><use href="#icon-wave"/></svg><span data-i18n="water.show"></span></button>
       <div class="chart-legend">
         <button id="mix-legend" type="button" data-dialog="display-settings" data-i18n-attr="title:controls.norm"><i></i><span data-i18n="mixLabel">MIX 指数</span></button>
+        <button id="old-legend" type="button" aria-pressed="false" data-i18n-attr="title:legacy.help;aria-label:legacy.help"><i></i>MIX v1</button>
         <button id="aa-legend" type="button" aria-pressed="true" data-i18n-attr="title:aaToggle"><i></i><span data-i18n="aaLabel">AA 对照</span></button>
       </div>
       <div class="select-wrap sorting"><svg class="ico i-sort" aria-hidden="true"><use href="#icon-sort"/></svg><select id="sort-select" data-i18n-attr="aria-label:controls.sort;title:controls.sort">
@@ -1617,6 +1824,8 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
         <option value="gap" data-i18n="sort.gap"></option>
         <option value="gapAbs" data-i18n="sort.gapAbs"></option>
         <option value="missing" data-i18n="sort.missing"></option>
+        <option value="legacy">MIX v1</option>
+        <option value="shift">Δ v1</option>
       </select><svg class="ico i-down" aria-hidden="true"><use href="#icon-down"/></svg></div>
       <button class="icon-btn" id="toggle-rail" type="button" data-dialog="display-settings" data-i18n-attr="title:display.title;aria-label:display.title"><svg class="ico i-settings" aria-hidden="true"><use href="#icon-settings"/></svg></button>
     </div>
@@ -1635,7 +1844,7 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
       <div class="chart-tooltip" id="chart-tooltip" role="tooltip" aria-hidden="true"></div>
       <div class="chart-foot"><span id="chart-subtitle"></span><span data-i18n="view.chartHint">点击模型查看拆解，金色短格表示拟合</span></div>
     </div>
-    <div id="table-edit-hint" class="metric-edit-note" data-i18n="view.tableHint" hidden>点数值编辑百分比，点模型看完整拆解</div>
+    <div id="table-edit-hint" class="metric-edit-note" data-i18n="view.tableHint" hidden></div>
       <div class="table-wrap" id="metric-table" hidden>
         <table data-i18n-attr="aria-label:view.table">
           <thead>
@@ -1651,16 +1860,9 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
               <th scope="col" class="center" data-th="missing">
                 <button class="th-sort" type="button" data-sort="missing"><span data-i18n="th.missing">缺分</span> <span class="arrow">↕</span></button>
               </th>
-              <th scope="col" class="num group-core" title="FrontierCode-AA 2.0 · 权重 0.35" data-i18n-attr="title:th.w.fc"><a href="#guide-fc">FC 2.0</a></th>
-              <th scope="col" class="num group-core" title="CursorBench 4.1 · 权重 0.20；缺失时公式回退" data-i18n-attr="title:th.w.cb"><a href="#guide-cb">CB 4.1</a></th>
-              <th scope="col" class="num group-core" title="SWE-Atlas-QnA-AA · 权重 0.15" data-i18n-attr="title:th.w.swe"><a href="#guide-fc">SWE-A</a></th>
-              <th scope="col" class="num group-core" title="Terminal-Bench 4.1 · 权重 0.15" data-i18n-attr="title:th.w.tb"><a href="#guide-tb">TB 4.1</a></th>
-              <th scope="col" class="num group-core" title="VCB 1-100 v1.1 · 权重 0.10" data-i18n-attr="title:th.w.vcb100"><a href="#guide-vcb100">VCB100</a></th>
-              <th scope="col" class="num group-core" title="FrontierSWE v2 · 权重 0.05" data-i18n-attr="title:th.w.fswe"><a href="#guide-fswe">FSWE2</a></th>
-              <th scope="col" class="num group-mult" title="Vibe Code Bench v1.1.1 · 乘数 0.8 + 0.1×VCB" data-i18n-attr="title:th.w.vcb"><a href="#guide-vcb">VCB 1.1.1</a></th>
-              <th scope="col" class="num group-mult" title="VALS ProgramBench Accuracy · 乘数 +1.0×PB" data-i18n-attr="title:th.w.pb"><a href="#guide-pb">PB Full</a></th>
-              <th scope="col" class="num group-core" title="线性加权基础分" data-i18n="th.base" data-i18n-attr="title:th.baseTip">基础</th>
-              <th scope="col" class="num group-mult" title="0.8 + 0.1×VCB + 1.0×PB" data-i18n="th.mult">乘数</th>
+              <!-- Benchmark sort controls are populated from METRICS. -->
+              <th scope="col" class="num" data-th="legacy"><button class="th-sort" data-sort="legacy" type="button">MIX v1 <span class="arrow">↕</span></button></th>
+              <th scope="col" class="num" data-th="shift"><button class="th-sort" data-sort="shift" type="button">Δ v1 <span class="arrow">↕</span></button></th>
             </tr>
           </thead>
           <tbody id="table-body"></tbody>
@@ -1701,17 +1903,57 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
     <div class="section-head">
       <div><div class="kicker">DISTRIBUTION</div><h2 id="distribution-title" data-i18n="dist.title">分布探索</h2></div>
       <div class="dist-toolbar">
-      <div class="segmented" id="dist-value" role="group" data-i18n-attr="aria-label:dist.measure">
-        <button type="button" data-dist-value="mix" aria-pressed="true" data-i18n="sort.score">混合指数</button>
-        <button type="button" data-dist-value="gap" aria-pressed="false">Δ AA (pt)</button>
-      </div>
       <div class="select-wrap"><select id="dist-scope" data-i18n-attr="aria-label:dist.scope">
         <option value="all" data-i18n="dist.all">全部候选模型</option><option value="visible" data-i18n="dist.visible">跟随主表筛选</option>
       </select><svg class="ico i-down" aria-hidden="true"><use href="#icon-down"/></svg></div>
     </div>
 
     </div>
-    <div class="sheet"><div class="atlas">
+    <div class="sheet" id="time-card">
+      <div class="time-heading">
+        <div><h3 data-i18n="time.title"></h3><span id="time-count"></span></div>
+        <label><input type="checkbox" checked id="time-labels"><span data-i18n="time.labels"></span></label>
+      </div>
+      <div id="time-layout">
+        <div class="time-graph">
+          <div class="time-legend">
+            <b>RAW ↑</b>
+            <span><i class="main"></i><span data-i18n="time.main"></span></span>
+            <span><i class="partial"></i><span data-i18n="time.partial"></span></span>
+            <span id="time-manual" hidden><i class="manual"></i><span data-i18n="edited"></span></span>
+          </div>
+          <svg id="release-plot" tabindex="0" role="group" aria-keyshortcuts="ArrowLeft ArrowRight Home End Enter" aria-describedby="time-help"></svg>
+          <div class="time-axis"><span id="time-help" data-i18n="time.help"></span><b data-i18n="time.x"></b></div>
+        </div>
+        <div id="time-panel">
+          <div class="time-navigate"><button type="button" id="time-prev" class="icon-btn" data-i18n-attr="aria-label:time.prev">←</button><span id="time-ordinal"></span><button type="button" id="time-next" class="icon-btn" data-i18n-attr="aria-label:time.next">→</button></div>
+          <div class="time-model">
+            <span id="time-logo"></span><strong id="time-name"></strong>
+            <select id="time-select" data-i18n-attr="aria-label:time.model"></select>
+            <svg class="ico i-down" aria-hidden="true"><use href="#icon-down"/></svg>
+          </div>
+          <a id="time-date" target="_blank" rel="noopener noreferrer"></a>
+          <div class="time-values">
+            <div><span data-i18n="time.raw"></span><strong id="time-raw"></strong></div>
+            <div><span>MIX</span><b id="time-mix"></b></div>
+            <div><span data-i18n="coverage"></span><b id="time-coverage"></b></div>
+          </div>
+          <button type="button" class="btn btn-ghost" id="time-inspect" data-i18n="time.detail"></button>
+        </div>
+      </div>
+      <p id="time-empty" hidden data-i18n="time.empty"></p>
+      <p id="time-omitted"></p>
+    </div>
+
+
+    <div class="sheet">
+      <div class="hist-head"><h3 data-i18n="hist.title"></h3>
+      <div class="segmented" id="dist-value" role="group" data-i18n-attr="aria-label:dist.measure">
+        <button type="button" data-dist-value="mix" aria-pressed="true" data-i18n="sort.score">混合指数</button>
+        <button type="button" data-dist-value="gap" aria-pressed="false">Δ AA (pt)</button>
+      </div>
+      </div>
+      <div class="atlas">
       <div class="atlas-stat"><span data-i18n="kpi.median">中位分</span><strong id="dist-median">—</strong><span id="dist-sub"></span><div id="dist-quantiles"></div></div>
       <div class="atlas-plot"><div class="atlas-plot-head"><strong data-i18n="dist.frequency">各区间模型数</strong><span id="dist-unit">MIX</span></div>
         <div id="dist-bins" role="group" data-i18n-attr="aria-label:dist.bins"></div>
@@ -1738,62 +1980,43 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
 
     <div class="method-grid">
       <div class="method-card">
-        <h3><span data-i18n="weights.original">原版计分公式</span> <span>0–1 scale</span></h3>
-        <div class="eq">
-          <b>BASE</b> <span class="op">=</span> 0.35·FC <span class="op">+</span> 0.20·CB <span class="op">+</span> 0.15·SWE<br>
-          <span class="eq-sub"><span class="op">+</span> 0.15·TB <span class="op">+</span> 0.10·VCB100 <span class="op">+</span> 0.05·FSWE</span>
-          <br>
-          <b>MULT</b> <span class="op">=</span> 0.8 <span class="op">+</span> 0.1·VCB <span class="op">+</span> 1.0·PB
-          <br>
-          <b>RAW</b> <span class="op">=</span> BASE <span class="op">×</span> MULT
-          <br>
-          <b>MIX</b> <span class="op">=</span> RAW <span class="op">÷</span> <span class="hl">RAW(Fable 5.2)</span>
+        <h3><span data-i18n="weights.original"></span> <span>MIX v2</span></h3>
+        <div class="eq v2-equation">
+          <b>A</b> = Σ 2<sup>−m / 4</sup> &nbsp; <b>F</b> = 0.7 + 0.8 (1 − e<sup>−A / 1.5</sup>)<br>
+          <b>W</b> = B × P × F &nbsp; <b>RAW</b> = Σ(W × Q × X) / Σ(W × Q)<br>
+          <b>MIX</b> = RAW / <span class="hl">RAW(Fable 5.2)</span>
         </div>
-        <div class="weights">
-          <div class="weight-row"><span>FC 2.0</span><div class="weight-track"><i style="--w:35%;--c:var(--lab-anthropic, #d97757)"></i></div><span>0.35</span></div>
-          <div class="weight-row"><span>CB 4.1</span><div class="weight-track"><i style="--w:20%;--c:var(--lab-spacexai, #736cd3)"></i></div><span>0.20</span></div>
-          <div class="weight-row"><span>SWE-Atlas</span><div class="weight-track"><i style="--w:15%;--c:var(--lab-google, #34a853)"></i></div><span>0.15</span></div>
-          <div class="weight-row"><span>TB 4.1</span><div class="weight-track"><i style="--w:15%;--c:var(--lab-meta, #0089f4)"></i></div><span>0.15</span></div>
-          <div class="weight-row"><span>VCB100</span><div class="weight-track"><i style="--w:10%;--c:var(--lab-kimi, #d4a017)"></i></div><span>0.10</span></div>
-          <div class="weight-row"><span>FSWE 2</span><div class="weight-track"><i style="--w:5%;--c:var(--lab-mistral, #f32e02)"></i></div><span>0.05</span></div>
-          <div class="weight-row"><span>VCB 1.1.1</span><div class="weight-track"><i style="--w:10%;--c:var(--lab-zai, #0d9488)"></i></div><span>×0.10</span></div>
-          <div class="weight-row"><span>PB Full</span><div class="weight-track"><i style="--w:100%;--c:var(--lab-deepseek, #4d6bfe)"></i></div><span>×1.00</span></div>
-        </div>
+        <div class="prose"><p data-i18n="method.v2"></p></div>
+        <div class="weights" id="published-weights"></div>
+        <a class="formula-link" href="#weight-lens" data-i18n="lens.more"></a>
       </div>
 
       <div class="method-card">
         <h3><span data-i18n="method.impute">缺测处理</span> <span>transparent imputation</span></h3>
         <div class="prose">
-          <p data-i18n-html="method.impute.p1"><b>CB 缺失：</b>不插补。把 CB 的 0.20 权重按 FC +0.10、TB +0.05、FSWE +0.05 回退，重新配平到 1.00。表内显示为“回退”。</p>
-          <p data-i18n-html="method.impute.p2"><b>PB 缺失：</b>按最近地底分拟合。优先同族低阶实测；没有同族锚点时取同级邻近值或该项最低实测。</p>
-          <p data-i18n-html="method.impute.p3"><b>VCB100 / FSWE 缺失：</b>同族优先，其次按能力邻近模型拟合。每个建议值都带来源，可在抽屉里直接改。</p>
+          <p data-i18n-html="method.impute.p1"></p>
+          <p data-i18n-html="method.impute.p2"></p>
+          <p data-i18n-html="method.impute.p3"></p>
         </div>
-        <div class="method-note" data-i18n-html="method.note">
-          <b>状态标记：</b>无前缀 = 实测；<span style="color:var(--warn)">≈</span> = 拟合；<span style="color:var(--faint)">回退</span> = CB 缺失触发公式回退；<span style="color:var(--faint)">—</span> = 按 0 计。
-        </div>
+        <div class="method-note" data-i18n-html="method.note"></div>
       </div>
 
       <div class="method-card">
         <h3><span data-i18n="method.aa">AA 对照</span> <span>same-anchor scaling</span></h3>
         <div class="prose">
-          <p data-i18n-html="method.aa.p1">
-            AA Intelligence Index v5.0.2 是 0–100 的综合智能分，权重与这里不同。它不是“正确答案”，而是一个独立的参照系。
-          </p>
-          <p data-i18n-html="method.aa.p2">
-            在 <b>Fable = 1</b> 模式下，AA 也除以 Fable 的 AA 分；在 <b>最高 = 1</b> 模式下，AA 除以候选池最高 AA 分；在 <b>原始分</b> 模式下，AA 直接除以 100。缺口 = MIX − AA，单位是 pt。
-          </p>
-          <p data-i18n-html="method.aa.p3">
-            缺口为正，说明这个模型在长任务 / 乘数项上比 AA 的综合智能排序更占优；缺口为负，说明它的综合智能分高于混合指数给出的位置。
-          </p>
+          <p data-i18n-html="method.aa.p1"></p>
+          <p data-i18n-html="method.aa.p2"></p>
+          <p data-i18n-html="method.aa.p3"></p>
+          <p data-i18n="legacy.help"></p>
         </div>
       </div>
 
       <div class="method-card">
         <h3><span data-i18n="method.caveats">口径与限制</span> <span>caveats</span></h3>
         <div class="prose">
-          <p data-i18n-html="method.caveat.p1"><b>跨 harness：</b>AA Coding Agent 用 agent harness，CursorBench 用模型 effort 档，VALS 用 OpenHands。它们不是同一实验条件下的对照。</p>
-          <p data-i18n-html="method.caveat.p2"><b>单点分数：</b>公开榜大多只给均值，没有置信区间。一次 0.5 分的差距，可能落在噪声里。</p>
-          <p data-i18n-html="method.caveat.p3"><b>拟合不确定性：</b>琥珀色数字是估计值，不是实测值。把关键决策压在拟合值上之前，先用你自己的任务做小样本对照。</p>
+          <p data-i18n-html="method.caveat.p1"></p>
+          <p data-i18n-html="method.caveat.p2"></p>
+          <p data-i18n-html="method.caveat.p3"></p>
         </div>
       </div>
     </div>
@@ -1970,22 +2193,22 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
 
 <dialog id="weight-settings" class="settings" aria-labelledby="weight-title">
   <header class="modal-head"><div><div class="kicker">MIX STUDIO</div><h3 id="weight-title"><span data-i18n="weights.title">调整权重</span> <small id="weight-status"></small></h3></div>
-    <button class="icon-btn" data-dismiss data-i18n-attr="aria-label:modal.close"><svg class="ico i-close" aria-hidden="true"><use href="#icon-close"/></svg></button>
+    <button class="icon-btn" data-cancel data-i18n-attr="aria-label:modal.close"><svg class="ico i-close" aria-hidden="true"><use href="#icon-close"/></svg></button>
   </header>
   <div class="modal-body">
     <div id="presets" class="segmented">
-      <button data-preset="original" data-i18n="weights.default">原版</button>
+      <button data-preset="original" data-i18n="weights.default">MIX v2</button>
       <button data-preset="repo" data-i18n="preset.repo">仓库维护</button>
       <button data-preset="web" data-i18n="preset.web">Web 开发</button>
       <button data-preset="terminal" data-i18n="preset.terminal">终端任务</button>
     </div>
-    <p data-i18n="weights.help">预设用于试算。六项基础权重直接相加，不自动配平。VCB 和 PB 影响乘数。</p>
+    <p data-i18n="weights.help"></p>
     <div id="weight-fields"></div>
-    <div class="weight-footer"><output id="weight-sum"></output><button id="weight-default" class="btn btn-quiet" data-i18n="weights.reset">恢复原版系数</button></div>
+    <div class="weight-footer"><output id="weight-sum"></output><button id="weight-default" class="btn btn-quiet" data-i18n="weights.reset">恢复默认权重</button></div>
     <div id="impact" aria-live="polite"></div>
     <details><summary data-i18n="formula">当前公式</summary><div id="active-equation"></div></details>
   </div>
-  <footer class="modal-foot"><button class="btn btn-ghost" data-cancel data-i18n="modal.cancel"></button><button class="btn btn-primary" data-dismiss data-i18n="apply">保存权重</button></footer>
+  <footer class="modal-foot"><button class="btn btn-ghost" data-cancel data-i18n="modal.cancel"></button><button class="btn btn-primary" data-dismiss id="save-weights" data-i18n="apply">保存权重</button></footer>
 </dialog>
 <dialog id="display-settings" class="settings" aria-labelledby="display-title">
   <header class="modal-head"><div><div class="kicker">PREFERENCES</div><h3 id="display-title" data-i18n="display.title">计分与显示</h3></div>
@@ -2002,7 +2225,7 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
         </div>
 
         <div class="control-group">
-          <div class="control-label"><span data-i18n="controls.impute">缺分拟合</span> <span title="推荐：同族/邻近实测；保守：取该项最低实测；按 0：未填按 0 计。" data-i18n-attr="title:controls.imputeTip">?</span></div>
+          <div class="control-label"><span data-i18n="controls.impute">缺分拟合</span> <span title="推荐值参考同族或邻近档，保守值使用预设下限。按 0 计时保留缺测项权重。CB 缺测始终转移权重。" data-i18n-attr="title:controls.imputeTip">?</span></div>
           <div class="segmented" id="impute-seg" role="group" data-i18n-attr="aria-label:controls.impute">
             <button type="button" data-impute="recommended" aria-pressed="true" data-i18n="imp.recommended">推荐拟合</button>
             <button type="button" data-impute="floor" aria-pressed="false" data-i18n="imp.floor">保守下限</button>
@@ -2062,10 +2285,10 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
     <button class="icon-btn" data-dismiss data-i18n-attr="aria-label:modal.close"><svg class="ico i-close" aria-hidden="true"><use href="#icon-close"/></svg></button>
   </header>
   <div class="modal-body prose">
-    <p data-i18n="release.models">本期收录 29 个模型，含 170 项实测值。新增 GPT-6.1 Sol、GPT-6.1 Terra、GLM-5.3 Flash 和 Muse Ember 1.1。默认展示缺测不超过两项的 18 个模型。</p>
-    <p data-i18n="release.data">VALS 在 11 月 23 日发布 VCB 1.1.1，要求每个测试子步骤全部通过。新旧分数不能直接用于判断模型能力变化。VCB 1–100 仍采用 v1.1。</p>
-    <p data-i18n="release.aa">AA Intelligence 升至 v5.0.2，仅用于对照。MIX 继续以 Claude Fable 5.2 为锚点，保留原有权重。不同模型版本之间借用的分数标为拟合。</p>
-    <p data-i18n="release.pending">GPT-6.3 Astra 在 VALS 的 VCB、VCB 1–100 和 ProgramBench 分别为 85.22%、49.28% 和 18.50%。AA Coding Agent 尚缺 FC、SWE 和 TB 三项，暂不计算 MIX。</p>
+    <p id="release-summary"></p>
+    <p data-i18n="release.data"></p>
+    <p data-i18n="release.aa"></p>
+    <p data-i18n="release.pending"></p>
     <a href="#benchmarks" data-dismiss><span data-i18n="sources">查看评测来源</span> <svg class="ico i-corner" aria-hidden="true"><use href="#icon-corner"/></svg></a>
   </div>
 </dialog>
@@ -2141,7 +2364,11 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
               <option value="other" data-i18n="modal.other">其他</option>
             </select>
           </div>
-          <div class="form-field span-2">
+          <div class="form-field">
+            <label for="new-release" data-i18n="time.optional"></label>
+            <input id="new-release" name="releaseDate" type="date" min="1900-01-01" max="9999-12-31">
+          </div>
+          <div class="form-field">
             <label for="new-aa" data-i18n="modal.aa">AA Intelligence Index（可选，0–100）</label>
             <input id="new-aa" name="aa" type="number" min="0" max="100" step="any" placeholder="例如 58.4" data-i18n-attr="placeholder:modal.aa.ph">
           </div>
@@ -2174,62 +2401,137 @@ body::before {content:''; position:fixed;inset:0;z-index:-2;pointer-events:none;
    Data
    ========================================================================= */
 
+// BEGIN SNAPSHOT
+// Generated by scripts/build.mjs from data/ and scripts/scoring.mjs.
 const INITIAL_MODELS = [
-  {"id":"claude-fable-5-2","name":"Claude Fable 5.2","short":"Fable 5.2","lab":"Anthropic","labKey":"anthropic","aa":62.217,"aaVariant":"Claude Fable 5.2 (xhigh)","metrics":{"fc":0.4918,"cb":0.613,"swe":0.621,"tb":0.6414,"vcb100":null,"fswe":0.699,"vcb":0.8352,"pb":0.19},"suggest":{"vcb100":{"rec":0.3095,"floor":0.1983,"src":"Opus 5.5 实测 30.95%（同族）"}},"agent":"Claude Code - Claude Fable 5.2 (xhigh)"},
-  {"id":"claude-opus-5-5","name":"Claude Opus 5.5","short":"Opus 5.5","lab":"Anthropic","labKey":"anthropic","aa":59.125,"aaVariant":"Claude Opus 5.5 (max)","metrics":{"fc":0.4397,"cb":0.581,"swe":0.6586,"tb":0.6465,"vcb100":0.3095,"fswe":0.623,"vcb":0.7849,"pb":0.185},"suggest":{},"agent":"Claude Code - Claude Opus 5.5 (max)"},
-  {"id":"claude-sonnet-5-5","name":"Claude Sonnet 5.5","short":"Sonnet 5.5","lab":"Anthropic","labKey":"anthropic","aa":54.728,"aaVariant":"Claude Sonnet 5.5 (max)","metrics":{"fc":0.3909,"cb":0.544,"swe":0.6425,"tb":0.6566,"vcb100":null,"fswe":0.619,"vcb":0.8088,"pb":0.065},"suggest":{"vcb100":{"rec":0.3095,"floor":0.1983,"src":"Opus 5.5 实测 30.95%（同族）"}},"agent":"Claude Code - Claude Sonnet 5.5 (max)"},
-  {"id":"claude-haiku-5-5","name":"Claude Haiku 5.5","short":"Haiku 5.5","lab":"Anthropic","labKey":"anthropic","aa":36.535,"aaVariant":"Claude Haiku 5.5 (max)","metrics":{"fc":0.2308,"cb":0.484,"swe":0.3387,"tb":0.3182,"vcb100":null,"fswe":0.438,"vcb":0.7659,"pb":0.025},"suggest":{"vcb100":{"rec":0.2635,"floor":0.1983,"src":"Grok 4.7 实测 26.35%（邻近档）"}},"agent":"Claude Code - Claude Haiku 5.5 (max)"},
-  {"id":"claude-fable-5-1","name":"Claude Fable 5.1","short":"Fable 5.1","lab":"Anthropic","labKey":"anthropic","aa":49.278,"aaVariant":"Claude Fable 5.1 (max)","metrics":{"fc":0.3299,"cb":null,"swe":0.664,"tb":0.5808,"vcb100":null,"fswe":0.563,"vcb":0.7873,"pb":0.07},"suggest":{"vcb100":{"rec":0.3095,"floor":0.1983,"src":"Opus 5.5 实测 30.95%（同族）"}},"agent":"Claude Code - Claude Fable 5.1 (max)"},
-  {"id":"gemini-4-neon","name":"Gemini 4 Neon","short":"Gemini Neon","lab":"Google","labKey":"google","aa":61.55,"aaVariant":"Gemini 4 Neon (xhigh)","metrics":{"fc":0.4303,"cb":0.654,"swe":0.6774,"tb":0.6515,"vcb100":0.423,"fswe":0.624,"vcb":0.8023,"pb":null},"suggest":{"pb":{"rec":0.025,"floor":0,"src":"Gemini 4 Argon 实测 2.50%（同族）"}},"agent":"Antigravity CLI - Gemini 4 Neon (xhigh)"},
-  {"id":"gemini-4-carbon","name":"Gemini 4 Carbon","short":"Gemini Carbon","lab":"Google","labKey":"google","aa":60.127,"aaVariant":"Gemini 4 Carbon (high)","metrics":{"fc":0.3804,"cb":0.615,"swe":0.6371,"tb":0.6465,"vcb100":0.4973,"fswe":0.612,"vcb":0.7577,"pb":null},"suggest":{"pb":{"rec":0.025,"floor":0,"src":"Gemini 4 Argon 实测 2.50%（同族）"}},"agent":"Antigravity CLI - Gemini 4 Carbon (high)"},
-  {"id":"gemini-4-hydrogen","name":"Gemini 4 Hydrogen","short":"Gemini Hydrogen","lab":"Google","labKey":"google","aa":54.071,"aaVariant":"Gemini 4 Hydrogen (xhigh)","metrics":{"fc":0.3663,"cb":0.614,"swe":0.6022,"tb":0.601,"vcb100":null,"fswe":0.531,"vcb":0.7616,"pb":null},"suggest":{"vcb100":{"rec":0.4094,"floor":0.1983,"src":"GPT-6.2 Sol 实测 40.94%（邻近档）"},"pb":{"rec":0.025,"floor":0,"src":"Gemini 4 Argon 实测 2.50%（同族）"}},"agent":"Antigravity CLI - Gemini 4 Hydrogen (xhigh)"},
-  {"id":"gemini-4-argon","name":"Gemini 4 Argon","short":"Gemini Argon","lab":"Google","labKey":"google","aa":50.513,"aaVariant":"Gemini 4 Argon (high)","metrics":{"fc":0.2482,"cb":0.565,"swe":0.5511,"tb":0.5657,"vcb100":null,"fswe":0.55,"vcb":0.7536,"pb":0.025},"suggest":{"vcb100":{"rec":0.3095,"floor":0.1983,"src":"Opus 5.5 实测 30.95%（邻近档）"}},"agent":"Antigravity CLI - Gemini 4 Argon (high)"},
-  {"id":"gpt-6-2-astra","name":"GPT-6.2 Astra","short":"GPT-6.2 Astra","lab":"OpenAI","labKey":"openai","aa":62.189,"aaVariant":"GPT-6.2 Astra (max)","metrics":{"fc":0.4167,"cb":0.652,"swe":0.5511,"tb":0.6364,"vcb100":0.5516,"fswe":null,"vcb":0.7857,"pb":null},"suggest":{"fswe":{"rec":0.655,"floor":0.041,"src":"GPT-6 Astra 实测 65.5%（同族）"},"pb":{"rec":0.055,"floor":0,"src":"GPT-6 Astra 实测 5.5%（同族，VALS）"}},"agent":"Codex - GPT-6.2 Astra (max)"},
-  {"id":"gpt-6-astra","name":"GPT-6 Astra","short":"GPT-6 Astra","lab":"OpenAI","labKey":"openai","aa":56.854,"aaVariant":"GPT-6 Astra (max)","metrics":{"fc":0.4258,"cb":null,"swe":0.5914,"tb":0.5758,"vcb100":null,"fswe":0.655,"vcb":0.7753,"pb":0.055},"suggest":{"vcb100":{"rec":0.4094,"floor":0.1983,"src":"GPT-6.2 Sol 实测 40.94%（同族）"}},"agent":"Codex - GPT-6 Astra (max)"},
-  {"id":"gpt-6-2-sol","name":"GPT-6.2 Sol","short":"GPT-6.2 Sol","lab":"OpenAI","labKey":"openai","aa":57.258,"aaVariant":"GPT-6.2 Sol (max)","metrics":{"fc":0.4153,"cb":0.573,"swe":0.4624,"tb":0.5808,"vcb100":0.4094,"fswe":null,"vcb":0.7948,"pb":null},"suggest":{"fswe":{"rec":0.322,"floor":0.041,"src":"GPT-5.6 Sol 实测 32.2%（同族低阶）"},"pb":{"rec":0.03,"floor":0,"src":"GPT-6.1 Sol 实测 3.00%（同族）"}},"agent":"Codex - GPT-6.2 Sol (max)"},
-  {"id":"gpt-6-luna","name":"GPT-6 Luna","short":"GPT-6 Luna","lab":"OpenAI","labKey":"openai","aa":27.855,"aaVariant":"GPT-6 Luna (max)","metrics":{"fc":0.2409,"cb":0.328,"swe":0.3844,"tb":0.1515,"vcb100":null,"fswe":null,"vcb":0.6531,"pb":0.005},"suggest":{"vcb100":{"rec":0.2615,"floor":0.1983,"src":"DeepSeek V4.1 Flash 实测 26.15%（邻近档）"},"fswe":{"rec":0.322,"floor":0.041,"src":"GPT-5.6 Sol 实测 32.2%（同族）"}},"agent":"Codex - GPT-6 Luna (max)"},
-  {"id":"grok-4-7","name":"Grok 4.7","short":"Grok 4.7","lab":"SpaceXAI","labKey":"spacexai","aa":35.366,"aaVariant":"Grok 4.7 (xhigh)","metrics":{"fc":0.2969,"cb":0.486,"swe":0.629,"tb":0.3232,"vcb100":0.2635,"fswe":0.295,"vcb":0.6907,"pb":0.005},"suggest":{},"agent":"Grok Build - Grok 4.7 (xhigh)"},
-  {"id":"glm-5-3","name":"GLM-5.3","short":"GLM-5.3","lab":"Z.ai","labKey":"zai","aa":31.552,"aaVariant":"GLM-5.3 (max)","metrics":{"fc":0.2135,"cb":null,"swe":0.586,"tb":0.404,"vcb100":0.2975,"fswe":0.302,"vcb":0.6627,"pb":0.015},"suggest":{},"agent":"OpenCode - GLM-5.3 (max)"},
-  {"id":"kimi-k3-1-pro","name":"Kimi K3.1 Pro","short":"Kimi K3.1","lab":"Kimi","labKey":"kimi","aa":46.554,"aaVariant":"Kimi K3.1 Pro","metrics":{"fc":0.2202,"cb":null,"swe":0.5672,"tb":0.6717,"vcb100":null,"fswe":null,"vcb":0.7146,"pb":null},"suggest":{"vcb100":{"rec":0.2975,"floor":0.1983,"src":"GLM-5.3 实测 29.75%（邻近档）"},"fswe":{"rec":0.259,"floor":0.041,"src":"Kimi K3 实测 25.9%（同族）"},"pb":{"rec":0.02,"floor":0,"src":"Kimi K3 实测 2.0%（同族，VALS）"}},"agent":"Kimi Code CLI - Kimi K3.1 Pro"},
-  {"id":"mistral-large-4","name":"Mistral Large 4","short":"Mistral L4","lab":"Mistral","labKey":"mistral","aa":26.125,"aaVariant":"Mistral Large 4 (high)","metrics":{"fc":0.2047,"cb":null,"swe":0.5887,"tb":0.4242,"vcb100":null,"fswe":null,"vcb":0.6374,"pb":null},"suggest":{"vcb100":{"rec":0.2635,"floor":0.1983,"src":"Grok 4.7 实测 26.35%（邻近档）"},"fswe":{"rec":0.178,"floor":0.041,"src":"Qwen3.8-Max 实测 17.8%（邻近档）"},"pb":{"rec":0.0,"floor":0,"src":"按地底分 0%"}},"agent":"Mistral Vibe - Mistral Large 4 (high)"},
-  {"id":"muse-wonder-full","name":"Muse Wonder Full","short":"Muse Wonder Full","lab":"Meta","labKey":"meta","aa":49.926,"aaVariant":"Muse Wonder Full (max)","metrics":{"fc":0.3502,"cb":null,"swe":0.6882,"tb":0.596,"vcb100":null,"fswe":null,"vcb":0.6864,"pb":0.005},"suggest":{"vcb100":{"rec":0.4094,"floor":0.1983,"src":"GPT-6.2 Sol 实测 40.94%（邻近档）"},"fswe":{"rec":0.402,"floor":0.041,"src":"Muse Wonder 实测 40.20%（同族）"}},"agent":"Muse Code - Muse Wonder Full (max)"},
-  {"id":"muse-wonder","name":"Muse Wonder","short":"Muse Wonder","lab":"Meta","labKey":"meta","aa":43.726,"aaVariant":"Muse Wonder (max)","metrics":{"fc":0.2439,"cb":null,"swe":0.6156,"tb":0.4747,"vcb100":null,"fswe":0.402,"vcb":0.6709,"pb":null},"suggest":{"vcb100":{"rec":0.3095,"floor":0.1983,"src":"Opus 5.5 实测 30.95%（邻近档）"},"pb":{"rec":0.005,"floor":0,"src":"Wonder Full 实测 0.50%（同族）"}},"agent":"Muse Code - Muse Wonder (max)"},
-  {"id":"muse-spark-1-3","name":"Muse Spark 1.3","short":"Muse Spark 1.3","lab":"Meta","labKey":"meta","aa":36.617,"aaVariant":"Muse Spark 1.3 (max)","metrics":{"fc":0.2191,"cb":0.419,"swe":0.586,"tb":0.298,"vcb100":null,"fswe":0.258,"vcb":0.6498,"pb":0.025},"suggest":{"vcb100":{"rec":0.2975,"floor":0.1983,"src":"GLM-5.3 实测 29.75%（邻近档）"}},"agent":"Muse Code - Muse Spark 1.3 (max)"},
-  {"id":"muse-ember","name":"Muse Ember","short":"Muse Ember","lab":"Meta","labKey":"meta","aa":36.092,"aaVariant":"Muse Ember (max)","metrics":{"fc":0.2079,"cb":null,"swe":0.5484,"tb":0.4343,"vcb100":null,"fswe":null,"vcb":0.6396,"pb":null},"suggest":{"vcb100":{"rec":0.2975,"floor":0.1983,"src":"GLM-5.3 实测 29.75%（邻近档）"},"fswe":{"rec":0.258,"floor":0.041,"src":"Muse Spark 1.3 实测 25.8%（同族）"},"pb":{"rec":0.025,"floor":0,"src":"Muse Spark 1.3 实测 2.5%（同族，VALS）"}},"agent":"Muse Code - Muse Ember (max)"},
-  {"id":"deepseek-v4-1-flash","name":"DeepSeek V4.1 Flash 1017","short":"DeepSeek 1017","lab":"DeepSeek","labKey":"deepseek","aa":32.404,"aaVariant":"DeepSeek V4.1 Flash 1017 (max)","metrics":{"fc":0.2066,"cb":null,"swe":0.6156,"tb":0.2828,"vcb100":0.2615,"fswe":null,"vcb":0.7464,"pb":null},"suggest":{"fswe":{"rec":0.148,"floor":0.041,"src":"DeepSeek V4 Flash Vision Exp 实测 14.8%（同族）"},"pb":{"rec":0.005,"floor":0,"src":"DeepSeek V4.1 Flash 实测 0.50%（同族）"}},"agent":"DeepSeek Harness - DeepSeek V4.1 Flash 1017 (max)"},
-  {"id":"qwen3-8-max","name":"Qwen3.8 Max 0902","short":"Qwen3.8 Max 0902","lab":"Alibaba","labKey":"alibaba","aa":33.686,"aaVariant":"Qwen3.8 Max (0902)","metrics":{"fc":0.2483,"cb":null,"swe":0.5618,"tb":0.1717,"vcb100":null,"fswe":0.178,"vcb":0.6423,"pb":null},"suggest":{"vcb100":{"rec":0.2615,"floor":0.1983,"src":"DeepSeek V4.1 Flash 实测 26.15%（邻近档）"},"pb":{"rec":0.0,"floor":0,"src":"Qwen 3.8 Max 实测 0.00%（同族）"}},"agent":"Claude Code - Qwen3.8 Max"},
-  {"id":"step-5-preview","name":"Step 5 Preview","short":"Step 5 Preview","lab":"StepFun","labKey":"stepfun","aa":28.516,"aaVariant":"Step 5 Preview","metrics":{"fc":0.1845,"cb":null,"swe":0.586,"tb":0.303,"vcb100":null,"fswe":null,"vcb":0.5644,"pb":null},"suggest":{"vcb100":{"rec":0.2635,"floor":0.1983,"src":"Grok 4.7 实测 26.35%（邻近档）"},"fswe":{"rec":0.196,"floor":0.041,"src":"Gemini 3.8 Flash 实测 19.6%（邻近档）"},"pb":{"rec":0.0,"floor":0,"src":"按地底分 0%"}},"agent":"Claude Code - Step 5 Preview"},
-  {"id":"beam-1-0","name":"Beam 1.0","short":"Beam 1.0","lab":"Reflection","labKey":"reflection","aa":17.663,"aaVariant":"Beam 1.0","metrics":{"fc":0.0476,"cb":null,"swe":0.3763,"tb":0.0404,"vcb100":null,"fswe":null,"vcb":0.5146,"pb":null},"suggest":{"vcb100":{"rec":0.1983,"floor":0.1983,"src":"地底分 19.83%"},"fswe":{"rec":0.041,"floor":0.041,"src":"地底分 4.1%"},"pb":{"rec":0.0,"floor":0,"src":"地底分 0%"}},"agent":"Mirror - Beam 1.0"},
-  {"id":"gpt-6-1-sol","name":"GPT-6.1 Sol","short":"GPT-6.1 Sol","lab":"OpenAI","labKey":"openai","suggest":{"vcb100":{"rec":0.4094,"floor":0.1983,"src":"GPT-6.2 Sol 实测 40.94%（同族）"},"fswe":{"rec":0.322,"floor":0.041,"src":"GPT-5.6 Sol 实测 32.20%（同族）"}},"metrics":{"fc":0.4249,"cb":0.452,"swe":0.5995,"tb":0.5404,"vcb100":null,"fswe":null,"vcb":0.751,"pb":0.03},"aa":54.659,"aaVariant":"GPT-6.1 Sol (max)","agent":"Codex - GPT-6.1 Sol (max)"},
-  {"id":"gpt-6-1-terra","name":"GPT-6.1 Terra","short":"GPT-6.1 Terra","lab":"OpenAI","labKey":"openai","suggest":{"vcb100":{"rec":0.4094,"floor":0.1983,"src":"GPT-6.2 Sol 实测 40.94%（同族）"},"fswe":{"rec":0.322,"floor":0.041,"src":"GPT-5.6 Sol 实测 32.20%（同族）"},"pb":{"rec":0.03,"floor":0,"src":"GPT-6.1 Sol 实测 3.00%（同族）"}},"metrics":{"fc":0.4141,"cb":0.546,"swe":0.5403,"tb":0.5051,"vcb100":null,"fswe":null,"vcb":0.7552,"pb":null},"aa":51.391,"aaVariant":"GPT-6.1 Terra (max)","agent":"Codex - GPT-6.1 Terra (max)"},
-  {"id":"glm-5-3-flash","name":"GLM-5.3 Flash","short":"GLM-5.3 Flash","lab":"Z.ai","labKey":"zai","suggest":{"vcb100":{"rec":0.1983,"floor":0.1983,"src":"MiniMax-M3.1-Flash 实测 19.83%（邻近档）"}},"metrics":{"fc":0.1751,"cb":null,"swe":0.5457,"tb":0.3838,"vcb100":null,"fswe":0.181,"vcb":0.1942,"pb":0.0},"aa":27.743,"aaVariant":"GLM-5.3-Flash (max)","agent":"ZCode - GLM-5.3-Flash (max)"},
-  {"id":"muse-ember-1-1","name":"Muse Ember 1.1","short":"Muse Ember 1.1","lab":"Meta","labKey":"meta","suggest":{"fswe":{"rec":0.258,"floor":0.041,"src":"Muse Spark 1.3 实测 25.80%（同族）"},"vcb100":{"rec":0.2975,"floor":0.1983,"src":"GLM 5.3 实测 29.75%（邻近档）"},"pb":{"rec":0.025,"floor":0,"src":"Muse Spark 1.3 Max 实测 2.50%（同族）"}},"metrics":{"fc":0.2755,"cb":0.471,"swe":0.6129,"tb":0.4899,"vcb100":null,"fswe":null,"vcb":0.7094,"pb":null},"aa":40.761,"aaVariant":"Muse Ember 1.1 (max)","agent":"Muse Code - Muse Ember 1.1 (max)"}
+  {"id":"claude-fable-5-2","name":"Claude Fable 5.2","short":"Fable 5.2","lab":"Anthropic","labKey":"anthropic","aaVariant":"Claude Fable 5.2 (xhigh)","agent":"Claude Code - Claude Fable 5.2 (xhigh)","releaseDate":"2026-11-09","aa":62.217,"metrics":{"fc":0.4758,"cb":0.613,"swe":0.621,"tb":0.6162,"vcb100":null,"fswe":0.699,"vcb":0.8352,"pb":0.19},"sources":{"fc":"aa","tb":"aa","aa":"aa"},"suggest":{"vcb100":{"rec":0.3095,"floor":0.1983,"src":"Claude Opus 5.5 实测 30.95%（同族）"}}},
+  {"id":"claude-opus-5-5","name":"Claude Opus 5.5","short":"Opus 5.5","lab":"Anthropic","labKey":"anthropic","aaVariant":"Claude Opus 5.5 (max)","agent":"Claude Code - Claude Opus 5.5 (max)","releaseDate":"2026-09-22","aa":59.125,"metrics":{"fc":0.469,"cb":0.581,"swe":0.6586,"tb":0.5909,"vcb100":0.3095,"fswe":0.623,"vcb":0.7849,"pb":0.185},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{}},
+  {"id":"claude-sonnet-5-5","name":"Claude Sonnet 5.5","short":"Sonnet 5.5","lab":"Anthropic","labKey":"anthropic","aaVariant":"Claude Sonnet 5.5 (max)","agent":"Claude Code - Claude Sonnet 5.5 (max)","releaseDate":"2026-09-28","aa":54.728,"metrics":{"fc":0.4194,"cb":0.544,"swe":0.6425,"tb":0.6515,"vcb100":null,"fswe":0.619,"vcb":0.8088,"pb":0.065},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.3095,"floor":0.1983,"src":"Claude Opus 5.5 实测 30.95%（同族）"}}},
+  {"id":"claude-haiku-5-5","name":"Claude Haiku 5.5","short":"Haiku 5.5","lab":"Anthropic","labKey":"anthropic","aaVariant":"Claude Haiku 5.5 (max)","agent":"Claude Code - Claude Haiku 5.5 (max)","releaseDate":"2026-10-07","aa":36.535,"metrics":{"fc":0.3493,"cb":0.484,"swe":0.3387,"tb":0.3333,"vcb100":null,"fswe":0.438,"vcb":0.7659,"pb":0.025},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.2635,"floor":0.1983,"src":"Grok 4.7 实测 26.35%（邻近档）"}}},
+  {"id":"claude-fable-5-1","name":"Claude Fable 5.1","short":"Fable 5.1","lab":"Anthropic","labKey":"anthropic","aaVariant":"Claude Fable 5.1 (max)","agent":"Claude Code - Claude Fable 5.1 (max)","releaseDate":"2026-09-01","aa":49.278,"metrics":{"fc":0.314,"cb":null,"swe":0.664,"tb":0.5354,"vcb100":null,"fswe":0.563,"vcb":0.7873,"pb":0.07},"sources":{"fc":"https://artificialanalysis.ai/models/claude-fable-5-1","tb":"https://artificialanalysis.ai/models/claude-fable-5-1","aa":"https://artificialanalysis.ai/models/claude-fable-5-1"},"suggest":{"vcb100":{"rec":0.3095,"floor":0.1983,"src":"Claude Opus 5.5 实测 30.95%（同族）"}}},
+  {"id":"gemini-4-neon","name":"Gemini 4 Neon","short":"Gemini Neon","lab":"Google","labKey":"google","aaVariant":"Gemini 4 Neon (xhigh)","agent":"Antigravity CLI - Gemini 4 Neon (xhigh)","releaseDate":"2026-11-18","aa":61.55,"metrics":{"fc":0.4441,"cb":0.654,"swe":0.6774,"tb":0.6515,"vcb100":0.423,"fswe":0.624,"vcb":0.8023,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"pb":{"rec":0.025,"floor":0,"src":"Gemini 4 Argon 实测 2.50%（同族）"}}},
+  {"id":"gemini-4-carbon","name":"Gemini 4 Carbon","short":"Gemini Carbon","lab":"Google","labKey":"google","aaVariant":"Gemini 4 Carbon (high)","agent":"Antigravity CLI - Gemini 4 Carbon (high)","releaseDate":"2026-10-28","aa":60.127,"metrics":{"fc":0.4056,"cb":0.615,"swe":0.6371,"tb":0.6616,"vcb100":0.4973,"fswe":0.612,"vcb":0.7577,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"pb":{"rec":0.025,"floor":0,"src":"Gemini 4 Argon 实测 2.50%（同族）"}}},
+  {"id":"gemini-4-hydrogen","name":"Gemini 4 Hydrogen","short":"Gemini Hydrogen","lab":"Google","labKey":"google","aaVariant":"Gemini 4 Hydrogen (xhigh)","agent":"Antigravity CLI - Gemini 4 Hydrogen (xhigh)","releaseDate":"2026-11-12","aa":54.071,"metrics":{"fc":0.3896,"cb":0.614,"swe":0.6022,"tb":0.5505,"vcb100":null,"fswe":0.531,"vcb":0.7616,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.4094,"floor":0.1983,"src":"GPT-6.2 Sol 实测 40.94%（邻近档）"},"pb":{"rec":0.025,"floor":0,"src":"Gemini 4 Argon 实测 2.50%（同族）"}}},
+  {"id":"gemini-4-argon","name":"Gemini 4 Argon","short":"Gemini Argon","lab":"Google","labKey":"google","aaVariant":"Gemini 4 Argon (high)","agent":"Antigravity CLI - Gemini 4 Argon (high)","releaseDate":"2026-09-30","aa":50.513,"metrics":{"fc":0.2571,"cb":0.565,"swe":0.5511,"tb":0.5808,"vcb100":null,"fswe":0.55,"vcb":0.7536,"pb":0.025},"sources":{"fc":"aa","tb":"aa","aa":"aa"},"suggest":{"vcb100":{"rec":0.3095,"floor":0.1983,"src":"Claude Opus 5.5 实测 30.95%（邻近档）"}}},
+  {"id":"gpt-6-2-astra","name":"GPT-6.2 Astra","short":"GPT-6.2 Astra","lab":"OpenAI","labKey":"openai","aaVariant":"GPT-6.2 Astra (max)","agent":"Codex - GPT-6.2 Astra (max)","releaseDate":"2026-11-17","aa":62.189,"metrics":{"fc":0.4538,"cb":0.652,"swe":0.5511,"tb":0.6465,"vcb100":0.5516,"fswe":null,"vcb":0.7857,"pb":null},"sources":{"fc":"https://artificialanalysis.ai/models/gpt-6-2-astra","tb":"https://artificialanalysis.ai/models/gpt-6-2-astra","aa":"https://artificialanalysis.ai/models/gpt-6-2-astra"},"suggest":{"fswe":{"rec":0.655,"floor":0.041,"src":"GPT-6 Astra 实测 65.50%（同族）"},"pb":{"rec":0.055,"floor":0,"src":"GPT-6 Astra 实测 5.50%（同族）"}}},
+  {"id":"gpt-6-astra","name":"GPT-6 Astra","short":"GPT-6 Astra","lab":"OpenAI","labKey":"openai","aaVariant":"GPT-6 Astra (max)","agent":"Codex - GPT-6 Astra (max)","releaseDate":"2026-09-03","aa":56.854,"metrics":{"fc":0.4237,"cb":null,"swe":0.5914,"tb":0.5909,"vcb100":null,"fswe":0.655,"vcb":0.7753,"pb":0.055},"sources":{"fc":"https://artificialanalysis.ai/models/gpt-6-astra","tb":"https://artificialanalysis.ai/models/gpt-6-astra","aa":"https://artificialanalysis.ai/models/gpt-6-astra"},"suggest":{"vcb100":{"rec":0.4094,"floor":0.1983,"src":"GPT-6.2 Sol 实测 40.94%（同族）"}}},
+  {"id":"gpt-6-2-sol","name":"GPT-6.2 Sol","short":"GPT-6.2 Sol","lab":"OpenAI","labKey":"openai","aaVariant":"GPT-6.2 Sol (max)","agent":"Codex - GPT-6.2 Sol (max)","releaseDate":"2026-11-17","aa":57.258,"metrics":{"fc":0.4438,"cb":0.573,"swe":0.4624,"tb":0.601,"vcb100":0.4094,"fswe":null,"vcb":0.7948,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"fswe":{"rec":0.322,"floor":0.041,"src":"GPT-5.6 Sol 实测 32.20%（同族低阶）"},"pb":{"rec":0.03,"floor":0,"src":"GPT-6.1 Sol 实测 3.00%（同族）"}}},
+  {"id":"gpt-6-luna","name":"GPT-6 Luna","short":"GPT-6 Luna","lab":"OpenAI","labKey":"openai","aaVariant":"GPT-6 Luna (max)","agent":"Codex - GPT-6 Luna (max)","releaseDate":"2026-09-22","aa":27.855,"metrics":{"fc":0.2517,"cb":0.328,"swe":0.3844,"tb":0.1263,"vcb100":null,"fswe":null,"vcb":0.6531,"pb":0.005},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.2615,"floor":0.1983,"src":"DeepSeek V4.1 Flash 1017 实测 26.15%（邻近档）"},"fswe":{"rec":0.322,"floor":0.041,"src":"GPT-5.6 Sol 实测 32.20%（同族）"}}},
+  {"id":"grok-4-7","name":"Grok 4.7","short":"Grok 4.7","lab":"SpaceXAI","labKey":"spacexai","aaVariant":"Grok 4.7 (xhigh)","agent":"Grok Build - Grok 4.7 (xhigh)","releaseDate":"2026-09-21","aa":35.366,"metrics":{"fc":0.2888,"cb":0.486,"swe":0.629,"tb":0.2424,"vcb100":0.2635,"fswe":0.295,"vcb":0.6907,"pb":0.005},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{}},
+  {"id":"glm-5-3","name":"GLM-5.3","short":"GLM-5.3","lab":"Z.ai","labKey":"zai","aaVariant":"GLM-5.3 (max)","agent":"OpenCode - GLM-5.3 (max)","releaseDate":"2026-08-18","aa":31.552,"metrics":{"fc":0.2159,"cb":null,"swe":0.586,"tb":0.4091,"vcb100":0.2975,"fswe":0.302,"vcb":0.6627,"pb":0.015},"sources":{"fc":"https://artificialanalysis.ai/models/glm-5-3","tb":"https://artificialanalysis.ai/models/glm-5-3","aa":"https://artificialanalysis.ai/models/glm-5-3"},"suggest":{}},
+  {"id":"kimi-k3-1-pro","name":"Kimi K3.1 Pro","short":"Kimi K3.1","lab":"Kimi","labKey":"kimi","aaVariant":"Kimi K3.1 Pro","agent":"Kimi Code CLI - Kimi K3.1 Pro","releaseDate":"2026-10-23","aa":46.554,"metrics":{"fc":0.2545,"cb":null,"swe":0.5672,"tb":0.6818,"vcb100":null,"fswe":null,"vcb":0.7146,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.2975,"floor":0.1983,"src":"GLM 5.3 实测 29.75%（邻近档）"},"fswe":{"rec":0.259,"floor":0.041,"src":"Kimi K3 实测 25.90%（同族）"},"pb":{"rec":0.02,"floor":0,"src":"Kimi K3 实测 2.00%（同族）"}}},
+  {"id":"mistral-large-4","name":"Mistral Large 4","short":"Mistral L4","lab":"Mistral","labKey":"mistral","aaVariant":"Mistral Large 4 (high)","agent":"Mistral Vibe - Mistral Large 4 (high)","releaseDate":"2026-10-29","aa":26.125,"metrics":{"fc":0.1496,"cb":null,"swe":0.5887,"tb":0.2475,"vcb100":null,"fswe":null,"vcb":0.6374,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.2635,"floor":0.1983,"src":"Grok 4.7 实测 26.35%（邻近档）"},"fswe":{"rec":0.178,"floor":0.041,"src":"Qwen3.8-Max-0902 实测 17.80%（邻近档）"},"pb":{"rec":0,"floor":0,"src":"地底分 0.00%"}}},
+  {"id":"muse-wonder-full","name":"Muse Wonder Full","short":"Muse Wonder Full","lab":"Meta","labKey":"meta","aaVariant":"Muse Wonder Full (max)","agent":"Muse Code - Muse Wonder Full (max)","releaseDate":"2026-10-12","aa":49.926,"metrics":{"fc":0.3776,"cb":null,"swe":0.6882,"tb":0.5556,"vcb100":null,"fswe":null,"vcb":0.6864,"pb":0.005},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.4094,"floor":0.1983,"src":"GPT-6.2 Sol 实测 40.94%（邻近档）"},"fswe":{"rec":0.402,"floor":0.041,"src":"Muse Wonder 实测 40.20%（同族）"}}},
+  {"id":"muse-wonder","name":"Muse Wonder","short":"Muse Wonder","lab":"Meta","labKey":"meta","aaVariant":"Muse Wonder (max)","agent":"Muse Code - Muse Wonder (max)","releaseDate":"2026-10-12","aa":43.726,"metrics":{"fc":0.2788,"cb":null,"swe":0.6156,"tb":0.5354,"vcb100":null,"fswe":0.402,"vcb":0.6709,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.3095,"floor":0.1983,"src":"Claude Opus 5.5 实测 30.95%（邻近档）"},"pb":{"rec":0.005,"floor":0,"src":"Wonder Full 实测 0.50%（同族）"}}},
+  {"id":"muse-spark-1-3","name":"Muse Spark 1.3","short":"Muse Spark 1.3","lab":"Meta","labKey":"meta","aaVariant":"Muse Spark 1.3 (max)","agent":"Muse Code - Muse Spark 1.3 (max)","releaseDate":"2026-09-02","aa":36.617,"metrics":{"fc":0.2311,"cb":0.419,"swe":0.586,"tb":0.3333,"vcb100":null,"fswe":0.258,"vcb":0.6498,"pb":0.025},"sources":{"fc":"https://artificialanalysis.ai/models/muse-spark-1-3","tb":"https://artificialanalysis.ai/models/muse-spark-1-3","aa":"https://artificialanalysis.ai/models/muse-spark-1-3"},"suggest":{"vcb100":{"rec":0.2975,"floor":0.1983,"src":"GLM 5.3 实测 29.75%（邻近档）"}}},
+  {"id":"muse-ember","name":"Muse Ember","short":"Muse Ember","lab":"Meta","labKey":"meta","aaVariant":"Muse Ember (max)","agent":"Muse Code - Muse Ember (max)","releaseDate":"2026-11-09","aa":36.092,"metrics":{"fc":0.2697,"cb":null,"swe":0.5484,"tb":0.4192,"vcb100":null,"fswe":null,"vcb":0.6396,"pb":null},"sources":{"fc":"https://artificialanalysis.ai/models/muse-ember","tb":"https://artificialanalysis.ai/models/muse-ember","aa":"https://artificialanalysis.ai/models/muse-ember"},"suggest":{"vcb100":{"rec":0.2975,"floor":0.1983,"src":"GLM 5.3 实测 29.75%（邻近档）"},"fswe":{"rec":0.258,"floor":0.041,"src":"Muse Spark 1.3 实测 25.80%（同族）"},"pb":{"rec":0.025,"floor":0,"src":"Muse Spark 1.3 Max 实测 2.50%（同族）"}}},
+  {"id":"deepseek-v4-1-flash","name":"DeepSeek V4.1 Flash 1017","short":"DeepSeek 1017","lab":"DeepSeek","labKey":"deepseek","aaVariant":"DeepSeek V4.1 Flash 1017 (max)","agent":"DSH - DeepSeek V4.1 Flash 1017 (max)","aaSlug":"deepseek-v4-1-flash-1017","releaseDate":"2026-10-17","aa":32.404,"metrics":{"fc":0.2824,"cb":null,"swe":0.6156,"tb":0.3232,"vcb100":0.2615,"fswe":null,"vcb":0.7464,"pb":null},"sources":{"fc":"https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017","tb":"https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017","aa":"https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017"},"suggest":{"fswe":{"rec":0.148,"floor":0.041,"src":"DeepSeek V4 Flash Vision Exp 实测 14.80%（同族）"},"pb":{"rec":0.005,"floor":0,"src":"DeepSeek V4.1 Flash 实测 0.50%（同族）"}}},
+  {"id":"qwen3-8-max","name":"Qwen3.8 Max 0902","short":"Qwen3.8 Max 0902","lab":"Alibaba","labKey":"alibaba","aaVariant":"Qwen3.8 Max (0902)","agent":"Claude Code - Qwen3.8 Max","releaseDate":"2026-09-02","aa":33.686,"metrics":{"fc":0.2363,"cb":null,"swe":0.5618,"tb":0.3889,"vcb100":null,"fswe":0.178,"vcb":0.6423,"pb":null},"sources":{"fc":"https://artificialanalysis.ai/models/qwen3-8-max","tb":"https://artificialanalysis.ai/models/qwen3-8-max","aa":"https://artificialanalysis.ai/models/qwen3-8-max"},"suggest":{"vcb100":{"rec":0.2615,"floor":0.1983,"src":"DeepSeek V4.1 Flash 1017 实测 26.15%（邻近档）"},"pb":{"rec":0,"floor":0,"src":"Qwen 3.8 Max 实测 0.00%（同族）"}}},
+  {"id":"step-5-preview","name":"Step 5 Preview","short":"Step 5 Preview","lab":"StepFun","labKey":"stepfun","aaVariant":"Step 5 Preview","agent":"Claude Code - Step 5 Preview","releaseDate":"2026-09-18","aa":28.516,"metrics":{"fc":0.1158,"cb":null,"swe":0.586,"tb":0.3384,"vcb100":null,"fswe":null,"vcb":0.5644,"pb":null},"sources":{"fc":"https://artificialanalysis.ai/models/step-5-preview","tb":"https://artificialanalysis.ai/models/step-5-preview","aa":"https://artificialanalysis.ai/models/step-5-preview"},"suggest":{"vcb100":{"rec":0.2635,"floor":0.1983,"src":"Grok 4.7 实测 26.35%（邻近档）"},"fswe":{"rec":0.196,"floor":0.041,"src":"Gemini 3.8 Flash 实测 19.60%（邻近档）"},"pb":{"rec":0,"floor":0,"src":"地底分 0.00%"}}},
+  {"id":"beam-1-0","name":"Beam 1.0","short":"Beam 1.0","lab":"Reflection","labKey":"reflection","aaVariant":"Beam 1.0","agent":"Mirror - Beam 1.0","aaSlug":"reflection-beam","releaseDate":"2026-10-16","aa":17.663,"metrics":{"fc":0.0508,"cb":null,"swe":0.3763,"tb":0.0303,"vcb100":null,"fswe":null,"vcb":0.5146,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.1983,"floor":0.1983,"src":"地底分 19.83%"},"fswe":{"rec":0.041,"floor":0.041,"src":"地底分 4.10%"},"pb":{"rec":0,"floor":0,"src":"地底分 0.00%"}}},
+  {"id":"gpt-6-1-sol","name":"GPT-6.1 Sol","short":"GPT-6.1 Sol","lab":"OpenAI","labKey":"openai","aaVariant":"GPT-6.1 Sol (max)","agent":"Codex - GPT-6.1 Sol (max)","releaseDate":"2026-09-29","aa":54.659,"metrics":{"fc":0.4063,"cb":0.452,"swe":0.5995,"tb":0.5657,"vcb100":null,"fswe":null,"vcb":0.751,"pb":0.03},"sources":{"fc":"https://artificialanalysis.ai/models/gpt-6-1-sol","tb":"https://artificialanalysis.ai/models/gpt-6-1-sol","aa":"https://artificialanalysis.ai/models/gpt-6-1-sol"},"suggest":{"vcb100":{"rec":0.4094,"floor":0.1983,"src":"GPT-6.2 Sol 实测 40.94%（同族）"},"fswe":{"rec":0.322,"floor":0.041,"src":"GPT-5.6 Sol 实测 32.20%（同族）"}}},
+  {"id":"gpt-6-1-terra","name":"GPT-6.1 Terra","short":"GPT-6.1 Terra","lab":"OpenAI","labKey":"openai","aaVariant":"GPT-6.1 Terra (max)","agent":"Codex - GPT-6.1 Terra (max)","releaseDate":"2026-10-26","aa":51.391,"metrics":{"fc":0.4208,"cb":0.546,"swe":0.5403,"tb":0.5657,"vcb100":null,"fswe":null,"vcb":0.7552,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.4094,"floor":0.1983,"src":"GPT-6.2 Sol 实测 40.94%（同族）"},"fswe":{"rec":0.322,"floor":0.041,"src":"GPT-5.6 Sol 实测 32.20%（同族）"},"pb":{"rec":0.03,"floor":0,"src":"GPT-6.1 Sol 实测 3.00%（同族）"}}},
+  {"id":"glm-5-3-flash","name":"GLM-5.3 Flash","short":"GLM-5.3 Flash","lab":"Z.ai","labKey":"zai","aaVariant":"GLM-5.3-Flash (max)","agent":"ZCode - GLM-5.3-Flash (max)","releaseDate":"2026-08-26","aa":27.743,"metrics":{"fc":0.172,"cb":null,"swe":0.5457,"tb":0.3283,"vcb100":null,"fswe":0.181,"vcb":0.1942,"pb":0},"sources":{"fc":"aa","tb":"aa","aa":"aa"},"suggest":{"vcb100":{"rec":0.1983,"floor":0.1983,"src":"MiniMax-M3.1-Flash 实测 19.83%（邻近档）"}}},
+  {"id":"muse-ember-1-1","name":"Muse Ember 1.1","short":"Muse Ember 1.1","lab":"Meta","labKey":"meta","aaVariant":"Muse Ember 1.1 (max)","agent":"Muse Code - Muse Ember 1.1 (max)","releaseDate":"2026-12-08","aa":40.761,"metrics":{"fc":0.2973,"cb":0.471,"swe":0.6129,"tb":0.5404,"vcb100":null,"fswe":null,"vcb":0.7094,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.2975,"floor":0.1983,"src":"GLM 5.3 实测 29.75%（邻近档）"},"fswe":{"rec":0.258,"floor":0.041,"src":"Muse Spark 1.3 实测 25.80%（同族）"},"pb":{"rec":0.025,"floor":0,"src":"Muse Spark 1.3 Max 实测 2.50%（同族）"}}},
+  {"id":"gpt-6-3-astra","name":"GPT-6.3 Astra","short":"GPT-6.3 Astra","lab":"OpenAI","labKey":"openai","agent":"Codex - GPT-6.3 Astra (max)","aaVariant":"GPT-6.3 Astra (max)","releaseDate":"2026-12-11","aa":64.03,"metrics":{"fc":0.4836,"cb":0.677,"swe":0.5511,"tb":0.6616,"vcb100":0.4928,"fswe":null,"vcb":0.8522,"pb":0.185},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"fswe":{"rec":0.655,"floor":0.041,"src":"GPT-6 Astra 实测 65.50%（同族）"}}},
+  {"id":"deepseek-v4-1-flash-1214","name":"DeepSeek V4.1 Flash 1214","short":"DeepSeek 1214","lab":"DeepSeek","labKey":"deepseek","agent":"DSH - DeepSeek V4.1 Flash 1214 (max)","aaVariant":"DeepSeek V4.1 Flash 1214 (max)","aaSlug":"deepseek-v4-1-flash","releaseDate":"2026-12-14","aa":40.642,"metrics":{"fc":0.284,"cb":null,"swe":0.6344,"tb":0.5303,"vcb100":null,"fswe":null,"vcb":0.7293,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.2615,"floor":0.1983,"src":"DeepSeek V4.1 Flash 1017 实测 26.15%（同族）"},"fswe":{"rec":0.148,"floor":0.041,"src":"DeepSeek V4 Flash Vision Exp 实测 14.80%（同族）"},"pb":{"rec":0.005,"floor":0,"src":"DeepSeek V4.1 Flash 实测 0.50%（同族）"}}}
 ];
-
-const RELEASE_DATE = ((document.querySelector('meta[name="release-date"]') || {}).content || '26/12/12').trim();
-
+const METRICS = {"fc":{"label":"FC 2.0","short":"FC","base":27,"private":true,"updates":["2026-10","2026-11"],"source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking","note":["AA 在 10 月引入 100 道 FrontierCode 任务，11 月改为 132 道未公开任务。","AA adopted 100 FrontierCode tasks in October and moved to 132 unreleased tasks in November."]},"cb":{"label":"CB 4.1","short":"CB","base":24,"private":true,"updates":["2026-03","2026-05","2026-07","2026-09","2026-11"],"source":"https://cursor.com/cursorbench","note":["只计变更日志中标注 Tasks 的五次更新。4.1 修改了指令遵循题，调价不计。","Five Tasks entries in Cursor’s changelog. Version 4.1 revised instruction-following problems. Pricing changes are excluded."]},"swe":{"label":"SWE-Atlas","short":"SWE","base":9,"private":false,"updates":["2026-05"],"source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking","note":["AA 5 月引入该题库。后续对 124 道题的判分细则和裁判调整不计。","First included in May. Changes to the judge and rubrics for the 124 public questions are excluded."]},"tb":{"label":"TB 4.1","short":"TB","base":11,"private":false,"updates":["2026-05","2026-08","2026-09"],"source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking","note":["按 AA 采用月份计入 2.0、2.1 全集和 4.0。4.1 沿用 66 道题，仅改验证器。","AA adopted 2.0, the full 2.1 set and 4.0. Version 4.1 kept all 66 tasks and revised only verifiers."]},"vcb100":{"label":"VCB 1-100","short":"VCB100","base":9,"private":true,"updates":["2026-09","2026-11"],"source":"https://www.vals.ai/benchmarks/vcb-1-100-v1-1","note":["9 月发布 v1，11 月 v1.1 改写多轮需求，消除歧义。","The September launch was followed by revised user requests in November’s v1.1."]},"fswe":{"label":"FSWE 2","short":"FSWE","base":6,"private":false,"updates":["2026-04","2026-09"],"source":"https://www.frontierswe.com/blog","note":["4 月首发，9 月 v2 新增 21 道题。后续新增模型不计。","Launched in April. Version 2 added 21 tasks in September. Later model listings are excluded."]},"vcb":{"label":"VCB 1.1.1","short":"VCB","base":8,"private":true,"updates":["2026-02"],"source":"https://www.vals.ai/benchmarks/vibe-code-v1-1-1","note":["2 月 v1.1 修订应用规格。11 月 v1.1.1 对旧应用重新判分，沿用原题。","February’s v1.1 revised specifications. November’s v1.1.1 regraded existing apps on the same tasks."]},"pb":{"label":"PB Full","short":"PB","base":6,"private":false,"updates":["2026-05"],"source":"https://programbench.com/","note":["5 月发布 200 道程序重建任务。题目公开，运行时隐藏测试不等于题库私有。","The 200 reconstruction tasks are public. Tests hidden from the agent do not make the task bank private."]}};
+const SOURCES = {"fc":"https://artificialanalysis.ai/evaluations/frontiercode-2-0","tb":"https://artificialanalysis.ai/evaluations/terminalbench-4-1","aa":"https://artificialanalysis.ai/leaderboards/models","coding":"https://artificialanalysis.ai/agents/coding-agents","cb":"https://cursor.com/cursorbench","vcb100":"https://www.vals.ai/benchmarks/vcb-1-100-v1-1","fswe":"https://www.frontierswe.com/","vcb":"https://www.vals.ai/benchmarks/vibe-code-v1-1-1","pb":"https://www.vals.ai/benchmarks/programbench"};
+const AS_OF = "2026-12-16";
+// Shared by the offline page and the Markdown publisher. Inputs are fractions, AA is out of 100.
 const KEYS = ['fc', 'cb', 'swe', 'tb', 'vcb100', 'fswe', 'vcb', 'pb'];
+const ANCHOR = 'claude-fable-5-2';
+const FIELDS_REQUIRED = 6;
+const byKey = fn => Object.fromEntries(KEYS.map(k => [k, fn(k)]));
+const totalOf = fn => KEYS.reduce((sum, k) => sum + fn(k), 0);
 
-const METRICS = {
-  fc:     { label: 'FC 2.0',    short: 'FC',     weight: .35, kind: 'core', hint: 'FrontierCode-AA 2.0' },
-  cb:     { label: 'CB 4.1',    short: 'CB',     weight: .20, kind: 'core', hint: 'CursorBench 4.1 · 缺失时公式回退' },
-  swe:    { label: 'SWE-Atlas', short: 'SWE',    weight: .15, kind: 'core', hint: 'SWE-Atlas-QnA-AA' },
-  tb:     { label: 'TB 4.1',    short: 'TB',     weight: .15, kind: 'core', hint: 'Terminal-Bench 4.1' },
-  vcb100: { label: 'VCB 1-100', short: 'VCB100', weight: .10, kind: 'core', hint: 'VCB 1-100 v1.1' },
-  fswe:   { label: 'FSWE 2',    short: 'FSWE',   weight: .05, kind: 'core', hint: 'FrontierSWE v2' },
-  vcb:    { label: 'VCB 1.1.1',   short: 'VCB',    weight: 0,   kind: 'mult', hint: '乘数 0.8 + 0.1×VCB' },
-  pb:     { label: 'PB Full',   short: 'PB',     weight: 0,   kind: 'mult', hint: '乘数 +1.0×PB · VALS ProgramBench Accuracy' }
-};
+function monthNumber(date) {
+  const [year, month] = date.split('-').map(Number);
+  return year * 12 + month - 1;
+}
+
+function factors(metric, date) {
+  const months = monthNumber(date);
+  const recent = new Set(metric.updates.map(monthNumber).filter(m => m <= months));
+  const activity = [...recent].reduce((sum, m) => sum + 2 ** ((m - months) / 4), 0);
+  const privacy = metric.private ? 1.25 : .75;
+  const cadence = .7 + .8 * (1 - Math.exp(-activity / 1.5));
+  return { privacy, cadence, points: metric.base * privacy * cadence };
+}
+
+// Largest remainders keep the eight published percentages at exactly 10,000 basis points.
+function publishedWeights(metrics, date) {
+  const points = byKey(k => factors(metrics[k], date).points);
+  const total = totalOf(k => points[k]);
+  const quotas = byKey(k => 10000 * points[k] / total);
+  const bp = byKey(k => Math.floor(quotas[k]));
+  const remainder = k => quotas[k] - bp[k];
+  const order = [...KEYS].sort((a, b) => remainder(b) - remainder(a));
+  for (const k of order.slice(0, 10000 - totalOf(k => bp[k]))) bp[k]++;
+  return byKey(k => bp[k] / 100);
+}
+
+function effectiveInput(model, key, impute) {
+  const value = model.metrics[key];
+  if (Number.isFinite(value)) {
+    const status = !model.edited?.[key] ? 'observed' : model.originalMetrics?.[key] == null ? 'filled' : 'manual';
+    return {value, status};
+  }
+  if (key === 'cb') return {value: null, status: 'fallback'};
+  const fit = model.suggest?.[key];
+  if (fit && impute !== 'zero') {
+    return {value: impute === 'floor' ? fit.floor : fit.rec, status: 'fitted'};
+  }
+  return {value: 0, status: 'missing'};
+}
+
+// Recompute v1 on the same inputs to isolate the effect of the formula change.
+function legacyRaw(eff) {
+  const v = byKey(k => eff[k].value ?? 0);
+  const cb = eff.cb.value ?? (.5 * v.fc + .25 * v.tb + .25 * v.fswe);
+  return (.35 * v.fc + .2 * cb + .15 * v.swe + .15 * v.tb + .1 * v.vcb100 + .05 * v.fswe)
+    * (.8 + .1 * v.vcb + v.pb);
+}
+
+function scoreModels(models, weights, {norm = 'fable', impute = 'recommended'} = {}) {
+  const rows = models.map(model => {
+    const eff = byKey(k => effectiveInput(model, k, impute));
+    const missing = KEYS.filter(k => !Number.isFinite(model.metrics[k]));
+    const adjusted = byKey(k => weights[k] * (eff[k].status === 'fallback' ? 0 : eff[k].status === 'fitted' ? .5 : 1));
+    const denominator = totalOf(k => adjusted[k]);
+    const w = byKey(k => denominator ? adjusted[k] / denominator : 0);
+    const contributions = byKey(k => w[k] * (eff[k].value ?? 0));
+    return {model, eff, w, contributions, raw:totalOf(k => contributions[k]), legacyRaw:legacyRaw(eff),
+      missing, missingCount:missing.length, cbMissing:eff.cb.status === 'fallback', denominator};
+  });
+  const anchor = rows.find(r => r.model.id === ANCHOR);
+  const divisor = fn => (norm === 'max' ? Math.max(0, ...rows.map(fn)) : norm === 'fable' && anchor ? fn(anchor) : 1);
+  const mix = divisor(r => r.raw);
+  const old = divisor(r => r.legacyRaw);
+  const aa = norm === 'raw' ? 100 : divisor(r => r.model.aa ?? 0);
+  for (const r of rows) {
+    r.display = r.raw / (mix || 1);
+    r.legacy = old ? r.legacyRaw / old : null;
+    r.shift = r.legacy == null ? null : (r.display - r.legacy) * 100;
+    r.aaDisplay = r.model.aa == null || !aa ? null : r.model.aa / aa;
+    r.gap = r.aaDisplay == null ? null : (r.display - r.aaDisplay) * 100;
+  }
+  return {rows, anchorRaw:mix};
+}
+// END SNAPSHOT
+const RELEASE_DATE = document.querySelector('meta[name="release-date"]').content;
 
 const BENCHMARK_GUIDE = [
-  {"name":"AA Coding Agent Index v2.1","role":"FC / SWE / TB","access":["部分开放 (2/3 公开)","Partial (2/3 Public)"],"tasks":["322 题 (FrontierCode 132 + TB 66 + SWE-Atlas 124)","322 tasks · FC 132 / TB 66 / SWE 124"],"method":["FrontierCode-AA 2.0 (132 题私有，阻塞检查 + GPT-6 Luna 裁判 + 防作弊扫描)、Terminal-Bench 4.1 (66 题公开，容器 pass@1) 与 SWE-Atlas-QnA-AA (124 题 HF 公开，GPT-6 Luna 5 票二元通过) 等权合成，每题 3 次均值。","Equal-weight composite of FrontierCode-AA 2.0 (132 private), Terminal-Bench 4.1 (66 public), and SWE-Atlas-QnA-AA (124 public). Mean over 3 attempts/task."],"release":"2026-11","url":"https://artificialanalysis.ai/agents/coding-agents","source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking","upstream":"2026-12-12"},
-  {"name":"CursorBench 4.1","role":"CB","access":["闭源私有 (内部)","Proprietary (Internal)"],"tasks":["真实会话多文件长程任务集","Multi-file tasks from real sessions"],"method":["来自真实 Cursor 会话的多文件任务，覆盖编辑、重构和排错。按模型取已公布的最高分。缺测时将这部分权重转给 FC、TB 和 FSWE。","Multi-file editing, refactoring and debugging from real Cursor sessions. MIX takes the highest published score per model. Missing CB transfers its weight to FC, TB and FSWE."],"release":"2026-11-18","url":"https://cursor.com/cursorbench","source":"https://cursor.com/blog/cursorbench","upstream":"2026-12-12"},
-  {"name":"Terminal-Bench 4.1","role":"TB","access":["公开开源 (Harbor)","Open Source (Harbor)"],"tasks":["66 题","66 tasks"],"method":["66 道隔离容器中的终端任务，只有通过全部测试才算完成。本页使用 AA Coding Agent 公布的 TB 分项。官方榜单的运行配置不同。","A terminal task passes when all tests in its isolated container pass. MIX uses the TB scores from AA Coding Agent. The standalone leaderboard uses different run settings."],"release":"2026-11-09","url":"https://www.tbench.ai/","source":"https://www.tbench.ai/news/terminal-bench-4-0","upstream":"2026-12-12"},
-  {"name":"VALS VCB 1-100 v1.1","role":"VCB100","access":["闭源私有","Proprietary"],"tasks":["50 测试场景 (456 需求 / 6,022 工作流)","50 scenarios · 456 requests / 6,022 workflows"],"method":["基于 VCB v1.1 通过的 Web 应用，在 OpenHands V1 沙盒中连续接收最多 10 轮迭代需求（10h 预算）；GPT-6 Luna 浏览器代理执行新功能与回归测试，Claude Sonnet 5.5 复核失败判定。","Up to 10 sequential product requests on a working VCB v1.1 app in OpenHands V1 (10h). GPT-6 Luna runs UI/regression checks; Sonnet 5.5 reviews failures."],"release":"2026-11-18","url":"https://www.vals.ai/benchmarks/vcb-1-100-v1-1","source":"https://www.vals.ai/benchmarks/vcb-1-100-v1-1","upstream":"2026-12-12"},
-  {"name":"FrontierSWE v2","role":"FSWE","access":["公开开源 (GitHub)","Open Source (GitHub)"],"tasks":["34 题 (Harbor 格式)","34 tasks in Harbor format"],"method":["超长程软件工程与科研任务，每题 20h 预算、5 次试验取 mean@5；统一使用 Proximus 框架在最大推理深度下运行，由确定性自动化验证器评分。","Ultra-long-horizon tasks (34 tasks, 20h budget, mean@5) in Proximus harness at max effort, deterministic verifiers."],"release":"2026-09-02","url":"https://www.frontierswe.com/","source":"https://github.com/Proximal-Labs/frontier-swe-v2","upstream":"2026-12-12"},
-  {"name":"VALS Vibe Code Bench v1.1.1","role":"VCB","access":["闭源私有 (公开示例)","Proprietary (Sample Public)"],"tasks":["每应用 20–60 条 E2E UI 测试","20–60 end-to-end tests per app"],"method":["使用 OpenHands 从零构建 Web 应用。新版对 v1.1 产出重新评分，要求每个 UI 子步骤都成功，另由第二个模型复核失败记录。","OpenHands builds web apps from scratch. The new grader rechecks v1.1 applications. Every UI substep must pass, and a second judge reviews failed checks."],"release":"2026-11-23","url":"https://www.vals.ai/benchmarks/vibe-code-v1-1-1","source":"https://arxiv.org/html/2603.04601v3","upstream":"2026-12-12"},
-  {"name":"VALS ProgramBench","role":"PB","access":["公开开源 (隐藏测试)","Open Source (Hidden Tests)"],"tasks":["200 题 (>248,000 隐藏测试)","200 tasks · over 248,000 hidden tests"],"method":["洁净室程序重构：仅提供只执行二进制文件与文档，禁止反编译与联网，mini-SWE-agent 离线沙盒限 1,000 步 / 6h 重构源码；Fully Resolved 要求通过 100% 隐藏测试。","Cleanroom binary reconstruction (no decompilation/internet) in mini-SWE-agent (1,000 steps / 6h). 100% hidden tests pass."],"release":"2026-05-05","url":"https://www.vals.ai/benchmarks/programbench","source":"https://arxiv.org/html/2605.03546v1","upstream":"2026-12-12"},
-  {"name":"AA Intelligence Index v5.0.2","role":"AA","access":["部分开放","Partially open"],"tasks":["9 项评测 / 4 维度各 25%","9 evaluations · 4 domains"],"method":["通用智能综合评测覆盖知识工作、编码、科学与通用能力，四个维度各占 25%。本指数将其缩放到同一锚点，用于比较 MIX 与 AA 的差距。","A general-intelligence composite covering knowledge work, coding, science and general ability at 25% each. This index uses it for a same-anchor comparison with MIX."],"release":"2026-11","url":"https://artificialanalysis.ai/leaderboards/models","source":"https://artificialanalysis.ai/methodology/intelligence-benchmarking","upstream":"2026-12-12"}
+  {"name":"FrontierCode-AA 2.0","role":"FC","access":["私有题库","Private tasks"],"tasks":["132 题","132 tasks"],"method":["AA 在代码仓库中设置未公开的开发任务，结合必要检查和模型判分。优先读取 AA 单项页的同版本、同推理档位成绩。","AA evaluates unreleased tasks in code repositories using required checks and a model judge. MIX first looks for the matching release and effort on the standalone evaluation."],"release":"2026-11","url":"https://artificialanalysis.ai/evaluations/frontiercode-2-0","source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking"},
+  {"name":"CursorBench 4.1","role":"CB","access":["闭源私有 (内部)","Proprietary (Internal)"],"tasks":["真实会话多文件长程任务集","Multi-file tasks from real sessions"],"method":["来自真实 Cursor 会话的多文件任务，覆盖编辑、重构和排错。按模型取已公布的最高分。缺测时将权重按比例分给其余分项。","Multi-file editing, refactoring and debugging from real Cursor sessions. MIX takes the highest published score per model. Missing CB redistributes its weight proportionally."],"release":"2026-11-18","url":"https://cursor.com/cursorbench","source":"https://cursor.com/blog/cursorbench"},
+  {"name":"SWE-Atlas-QnA-AA","role":"SWE","access":["公开题库","Public tasks"],"tasks":["124 题","124 tasks"],"method":["模型阅读大型代码库，回答有关实现的问题。本项取 AA Coding Agent Index v2.1 中指定代理和推理档位的 SWE 单项平均得分。模型详情中可查看配置。","Models answer implementation questions about large repositories. MIX uses the SWE mean reward for the specific agent and effort on AA Coding Agent Index v2.1. Model details list the configuration."],"release":"2026-11","url":"https://artificialanalysis.ai/agents/coding-agents","source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking"},
+  {"name":"Terminal-Bench 4.1","role":"TB","access":["公开开源 (Harbor)","Open Source (Harbor)"],"tasks":["66 题","66 tasks"],"method":["66 道隔离容器中的终端任务，只有通过全部测试才算完成。本页优先采用 AA 的 Terminal-Bench 4.1 单项成绩。","A terminal task passes when all tests in its isolated container pass. MIX uses the standalone AA Terminal-Bench 4.1 evaluation."],"release":"2026-11-09","url":"https://artificialanalysis.ai/evaluations/terminalbench-4-1","source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking"},
+  {"name":"VALS VCB 1-100 v1.1","role":"VCB100","access":["闭源私有","Proprietary"],"tasks":["50 测试场景 (456 需求 / 6,022 工作流)","50 scenarios · 456 requests / 6,022 workflows"],"method":["基于 VCB v1.1 通过的 Web 应用，在 OpenHands V1 沙盒中连续接收最多 10 轮迭代需求（10h 预算）；GPT-6 Luna 浏览器代理执行新功能与回归测试，Claude Sonnet 5.5 复核失败判定。","Up to 10 sequential product requests on a working VCB v1.1 app in OpenHands V1 (10h). GPT-6 Luna runs UI/regression checks; Sonnet 5.5 reviews failures."],"release":"2026-11-18","url":"https://www.vals.ai/benchmarks/vcb-1-100-v1-1","source":"https://www.vals.ai/benchmarks/vcb-1-100-v1-1"},
+  {"name":"FrontierSWE v2","role":"FSWE","access":["公开开源 (GitHub)","Open Source (GitHub)"],"tasks":["34 题 (Harbor 格式)","34 tasks in Harbor format"],"method":["超长程软件工程与科研任务，每题 20h 预算、5 次试验取 mean@5；统一使用 Proximus 框架在最大推理深度下运行，由确定性自动化验证器评分。","Ultra-long-horizon tasks (34 tasks, 20h budget, mean@5) in Proximus harness at max effort, deterministic verifiers."],"release":"2026-09-02","url":"https://www.frontierswe.com/","source":"https://github.com/Proximal-Labs/frontier-swe-v2"},
+  {"name":"VALS Vibe Code Bench v1.1.1","role":"VCB","access":["闭源私有 (公开示例)","Proprietary (Sample Public)"],"tasks":["每应用 20–60 条 E2E UI 测试","20–60 end-to-end tests per app"],"method":["使用 OpenHands 从零构建 Web 应用。新版对 v1.1 产出重新评分，要求每个 UI 子步骤都成功，另由第二个模型复核失败记录。","OpenHands builds web apps from scratch. The new grader rechecks v1.1 applications. Every UI substep must pass, and a second judge reviews failed checks."],"release":"2026-11-23","url":"https://www.vals.ai/benchmarks/vibe-code-v1-1-1","source":"https://arxiv.org/html/2603.04601v3"},
+  {"name":"VALS ProgramBench","role":"PB","access":["公开开源 (隐藏测试)","Open Source (Hidden Tests)"],"tasks":["200 题 (>248,000 隐藏测试)","200 tasks · over 248,000 hidden tests"],"method":["洁净室程序重构：仅提供只执行二进制文件与文档，禁止反编译与联网，mini-SWE-agent 离线沙盒限 1,000 步 / 6h 重构源码；Fully Resolved 要求通过 100% 隐藏测试。","Cleanroom binary reconstruction (no decompilation/internet) in mini-SWE-agent (1,000 steps / 6h). 100% hidden tests pass."],"release":"2026-05-05","url":"https://www.vals.ai/benchmarks/programbench","source":"https://arxiv.org/html/2605.03546v1"},
+  {"name":"AA Intelligence Index v5.0.2","role":"AA","access":["部分开放","Partially open"],"tasks":["9 项评测 / 4 维度各 25%","9 evaluations · 4 domains"],"method":["通用智能综合评测覆盖知识工作、编码、科学与通用能力，四个维度各占 25%。本指数将其缩放到同一锚点，用于比较 MIX 与 AA 的差距。","A general-intelligence composite covering knowledge work, coding, science and general ability at 25% each. This index uses it for a same-anchor comparison with MIX."],"release":"2026-11","url":"https://artificialanalysis.ai/leaderboards/models","source":"https://artificialanalysis.ai/methodology/intelligence-benchmarking"}
 ];
 
 const LABS = {
@@ -2305,14 +2607,45 @@ const I18N = {
     "space.orbit": "星环",
     "space.drag": "拖动旋转 · 轻点激发粒子",
     "space.title": "沉浸探索",
+    "hist.title": "分数分布",
+    "time.title": "模型发布日期与原始分",
+    "time.optional": "发布日期（可选）",
+    "time.raw": "原始分 RAW",
+    "time.model": "按发布时间选模型",
+    "time.labels": "标注",
+    "time.help": "点选模型或用左右键切换，纵轴不受归一化影响。",
+    "time.main": "至少 6 项实测",
+    "time.partial": "实测不足 6 项",
+    "time.prev": "上一个模型",
+    "time.next": "下一个模型",
+    "time.x": "发布日期 →",
+    "time.detail": "查看得分拆解 →",
+    "time.empty": "当前范围内没有已知发布日期的模型。",
+    "time.omitted": "另有 {n} 个模型未填写发布日期。",
+    "time.aria": "{name}，发布于 {date}，原始分 {raw}",
+    "lens.title": "权重依据",
+    "lens.more": "逐项查看换题记录与系数 ↗",
+    "lens.private": "私有题库",
+    "lens.public": "公开题库",
+    "lens.date": "换题月份",
+    "lens.sort": "查看 {name} 排名",
+    "lens.baseline": "任务分",
+    "lens.cadence": "换题系数",
+    "lens.weight": "默认占比",
+    "lens.source": "查看依据 ↗",
+    "method.v2": "任务分 B 体现开发偏好。题库系数 P 对私有题库取 1.25，公开题库取 0.75。m 是每次换题距快照的月数，每月最多计一次，影响每四个月减半。F 随活跃度增加，增幅逐渐减小。八项 W 归一后保留到 0.01%。",
+    "legacy.help": "MIX v1 按旧公式重算同一批数据。Δ v1 = (当前 MIX − MIX v1) × 100。",
+    "readings": "实测来源",
+    "weights.empty": "请至少保留一项正权重",
+    "find.expand": "在全部模型中查找",
     "impactEmpty": "试试上方的场景预设，或拖动滑块查看 MIX 变化。",
     "impactNote": "同一批模型、同一拟合与归一化方式下，对比调整前后的 MIX。",
-    "impact": "相对原版权重的最大变化",
+    "impact": "相对 MIX v2 默认权重的变化",
     "sources": "查看评测来源",
-    "release.pending": "GPT-6.3 Astra 在 VALS 的 VCB、VCB 1–100 和 ProgramBench 分别为 85.22%、49.28% 和 18.50%。AA Coding Agent 尚缺 FC、SWE 和 TB 三项，暂不计算 MIX。",
-    "release.aa": "AA Intelligence 升至 v5.0.2，仅用于对照。MIX 继续以 Claude Fable 5.2 为锚点，保留原有权重。不同模型版本之间借用的分数标为拟合。",
-    "release.data": "VALS 在 11 月 23 日发布 VCB 1.1.1，要求每个测试子步骤全部通过。新旧分数不能直接用于判断模型能力变化。VCB 1–100 仍采用 v1.1。",
-    "release.models": "本期收录 29 个模型，含 170 项实测值。新增 GPT-6.1 Sol、GPT-6.1 Terra、GLM-5.3 Flash 和 Muse Ember 1.1。默认展示缺测不超过两项的 18 个模型。",
+    "release.pending": "选择 MIX v1 可用相同数据对照上版公式，查看权重变化对各模型的影响。",
+    "release.aa": "FC 和 TB 改用 AA 单项口径。AA 综合分只作对照。模型详情提供实测来源链接。",
+    "release.data": "MIX v2 按任务重要性、题库公开程度和换题记录计算权重。展开主表的「权重依据」查看各项系数。",
+    "release.models": "本期 {models} 个模型，{measured} 项实测，{main} 个模型达到主表门槛。",
     "apply": "保存权重",
     "formula": "当前公式",
     "preset.web": "Web 开发",
@@ -2327,7 +2660,7 @@ const I18N = {
     "aaToggle": "显示或隐藏 AA 对照",
     "aaScale": "AA Intelligence 同尺度得分",
     "aaLabel": "AA 对照",
-    "mixLabel": "MIX 指数",
+    "mixLabel": "MIX v2",
     "metrics": "项基准",
     "models": "个模型",
     "nav.about": "关于",
@@ -2351,14 +2684,14 @@ const I18N = {
     "view.chart": "指数对照",
     "view.table": "分项数据",
     "view.chartHint": "点击模型查看拆解，金色短格表示拟合",
-    "view.tableHint": "点数值编辑百分比，点模型看完整拆解",
+    "view.tableHint": "点表头按分项排序，点数值编辑。↗ 打开基准指南。",
     "weights.title": "调整权重",
-    "weights.original": "原版计分公式",
-    "weights.default": "原版",
+    "weights.original": "权重与计分",
+    "weights.default": "MIX v2",
     "weights.custom": "个人试算",
-    "weights.reset": "恢复原版系数",
-    "weights.sum": "BASE 系数和 {v}",
-    "weights.help": "预设用于试算。六项基础权重直接相加，不自动配平。VCB 和 PB 影响乘数。",
+    "weights.reset": "恢复默认权重",
+    "weights.sum": "输入合计 {v}，按比例配平",
+    "weights.help": "拖动或输入相对权重。项目旁显示配平后的占比，保存后应用到主表。",
     "weights.weight": "当前系数 {w}",
     "bench.title": "基准指南",
     "bench.tasks": "任务规模",
@@ -2368,7 +2701,6 @@ const I18N = {
     "bench.method": "方法说明",
     "bench.source": "官方页面",
     "bench.role": "指数中的用途",
-    "bench.parts": "FC、SWE、TB 分别进入 BASE；AA Coding 总分仅供理解上游基准。",
     "bench.reference": "与 MIX 作同锚点对照",
     "scope.title": "如何使用这个指数",
     "scope.personal": "我做这个指数，是为了给自己长期使用、愿意付费的编码模型做选择。选题时我看三件事：测的是哪种能力、难度够不够、能否拉开模型差距。公开题集随时间老化，我也会重新审视它的权重。",
@@ -2418,7 +2750,7 @@ const I18N = {
     'controls.norm': '显示归一化',
     'controls.normTip': '只改变显示刻度，不改变排序。',
     'controls.impute': '缺分拟合',
-    'controls.imputeTip': '推荐：同族/邻近实测；保守：取该项最低实测；按 0：未填按 0 计。',
+    'controls.imputeTip': '推荐值参考同族或邻近档，保守值使用预设下限。按 0 计时保留缺测项权重。CB 缺测始终转移权重。',
     'controls.sort': '排序',
     'controls.font': '字体',
     'controls.size': '字号',
@@ -2482,7 +2814,7 @@ const I18N = {
     "chart.sub.max": "最高分 = 1.000 · MIX 与 AA 各按最高分缩放",
     "chart.sub.raw": "原始分 · AA ÷ 100 · 差值 = (MIX − AA) × 100",
     "chart.empty": "没有符合条件的模型。",
-    'chart.aria': '{name}，MIX {v}，AA {aa}，缺口 {gap}',
+    "chart.aria": "{name}，MIX {v}，{ref} {aa}，差值 {gap}",
     'status.observed': '实测',
     'status.manual': '手动改分',
     'status.filled': '自行补分',
@@ -2494,17 +2826,6 @@ const I18N = {
     'status.na': '未收录',
     'th.model': '模型',
     'th.missing': '缺分',
-    'th.base': '基础',
-    'th.mult': '乘数',
-    'th.baseTip': '线性加权基础分',
-    'th.w.fc': 'FrontierCode-AA 2.0 · 权重 0.35',
-    'th.w.cb': 'CursorBench 4.1 · 权重 0.20；缺失时公式回退',
-    'th.w.swe': 'SWE-Atlas-QnA-AA · 权重 0.15',
-    'th.w.tb': 'Terminal-Bench 4.1 · 权重 0.15',
-    'th.w.vcb100': 'VCB 1-100 v1.1 · 权重 0.10',
-    'th.w.fswe': 'FrontierSWE v2 · 权重 0.05',
-    'th.w.vcb': 'Vibe Code Bench v1.1.1 · 乘数 0.8 + 0.1×VCB',
-    'th.w.pb': 'VALS ProgramBench Accuracy · 乘数 +1.0×PB',
     'table.empty': '当前筛选没有模型。试试“全部候选”。',
     'table.refPool': '参考池',
     'table.missingDots': '缺分 {n}/8',
@@ -2543,14 +2864,14 @@ const I18N = {
     'method.impute': '缺测处理',
     'method.aa': 'AA 对照',
     'method.caveats': '口径与限制',
-    "method.impute.p1": "<b>CB 缺失</b>　将其权重按 2∶1∶1 分给 FC、TB 和 FSWE。原版系数下分别增加 0.10、0.05 和 0.05，六项总权重保持为 1。",
-    "method.impute.p2": "<b>PB 缺失</b>　优先采用同系列实测值，其次选择相邻档位或最低实测值。每个借用值都标为拟合。",
-    "method.impute.p3": "<b>VCB100 / FSWE 缺失</b>　优先参考同系列或能力接近的模型。在拟合明细中可以查到每个值的来源。",
+    "method.impute.p1": "<b>实测与手填</b>　每项读数 X 取 0–1，系数 Q 为 1。缺少 CB 时 Q 为 0，权重按比例分给其余分项。",
+    "method.impute.p2": "<b>拟合值</b>　PB、VCB100 和 FSWE 优先参考同系列或相邻档模型。推荐值与保守下限均按半权计入，Q 为 0.5。",
+    "method.impute.p3": "<b>按 0 计</b>　除 CB 外，留空且无拟合或选择按零计时，保留该项权重，读数取 0。分母为 0 时原始分记 0。",
     "method.note": "<b>状态标记</b>　≈ 为拟合，回退表示 CB 权重已转移，— 为缺测并按零计。实测和手动输入都计入覆盖率。",
     "method.aa.p1": "AA Intelligence Index v5.0.2 衡量通用智能，满分 100。它只作对照，不参与 MIX 计算。",
     "method.aa.p2": "选 <b>Fable = 1</b> 时，MIX 和 AA 分别除以 Fable 5.2 的对应分数。选 <b>最高 = 1</b> 时，分别除以候选池中各自的最高分。选 <b>原始分</b> 时，AA 除以 100。",
     "method.aa.p3": "Δ AA = (MIX − 同尺度 AA) × 100。正值表示该模型相对锚点的编码表现高于其通用智能表现。差值按未舍入的分数计算。",
-    'method.caveat.p1': '<b>跨 harness：</b>AA Coding Agent 用 agent harness，CursorBench 用模型 effort 档，VALS 用 OpenHands。它们不是同一实验条件下的对照。',
+    "method.caveat.p1": "<b>来源</b>　FC 和 TB 优先采用 AA 单项页，同一档位缺失时核对 AA 榜单或模型页。SWE 使用 AA 编码榜分项。CB 取最高公布成绩。不同框架、推理档位与预算会影响比较。",
     'method.caveat.p2': '<b>单点分数：</b>公开榜大多只给均值，没有置信区间。一次 0.5 分的差距，可能落在噪声里。',
     'method.caveat.p3': '<b>拟合不确定性：</b>琥珀色数字是估计值，不是实测值。把关键决策压在拟合值上之前，先用你自己的任务做小样本对照。',
     'cost.title': '成本参考模型',
@@ -2570,14 +2891,14 @@ const I18N = {
     'drawer.reset': '重置此模型',
     'drawer.done': '完成',
     'drawer.next': '下一个 →',
-    'drawer.scoreSub': '原始 {raw} · 基础 {base} × {mult} · AA {aa}',
+    "drawer.scoreSub": "原始 {raw} · MIX v1 {legacy} · AA {aa}",
     'drawer.badge': '缺分 {n}/8',
     'drawer.placeholder.fallback': '回退',
     'drawer.placeholder.zero': '0（未填）',
-    "drawer.hint.core": "权重 {w}",
+    "drawer.hint.core": "有效权重 {w}",
     'drawer.reset.title': '恢复初始值 / 拟合',
-    'drawer.breakdown': '分项贡献',
-    'drawer.cbFallback': 'CB 缺失：权重已回退',
+    "drawer.breakdown": "有效权重与贡献",
+    "drawer.cbFallback": "CB 缺测，其余项按比例配平。",
     'drawer.note.aa': 'AA 对照：',
     'drawer.note.aaText': 'AA {v} · 同锚点 {anchor} · 缺口 {gap} pt',
     'drawer.note.aaNa': 'AA 未收录',
@@ -2588,7 +2909,7 @@ const I18N = {
     "drawer.note.fitted.none": "无",
     'drawer.note.tip': '提示：',
     "drawer.note.tipText": "各分项均为百分数。清空后使用可用的拟合或回退规则，没有拟合值的缺项按零计。",
-    'tooltip.aaLine': 'AA {aa} · 同锚点 {anchor} · 缺口 {gap} pt<br>BASE {base} × MULT {mult} = RAW {raw}',
+    "tooltip.aaLine": "AA {aa} · 同尺度 {anchor} · Δ AA {gap} pt<br>RAW {raw} · MIX v1 {legacy} · Δ v1 {shift} pt",
     'modal.title': '添加自定义模型',
     "modal.sub": "八项指标填写百分数，如 49.18 表示 49.18%。留空表示缺测。",
     'modal.close': '关闭',
@@ -2654,14 +2975,45 @@ const I18N = {
     "space.orbit": "Halo",
     "space.drag": "Drag to rotate · Tap for a ripple",
     "space.title": "Explore in 3D",
+    "hist.title": "Score distribution",
+    "time.title": "Release date and raw score",
+    "time.optional": "Release date (optional)",
+    "time.raw": "Raw score",
+    "time.model": "Choose a model by release date",
+    "time.labels": "Labels",
+    "time.help": "Select a point or use ← →. Scaling does not change RAW.",
+    "time.main": "6–8 measured",
+    "time.partial": "Under 6 measured",
+    "time.prev": "Previous model",
+    "time.next": "Next model",
+    "time.x": "Release date →",
+    "time.detail": "Inspect score →",
+    "time.empty": "No dated models in this selection.",
+    "time.omitted": "{n} models omitted due to missing dates.",
+    "time.aria": "{name}, released {date}, RAW {raw}",
+    "lens.title": "Weight details",
+    "lens.more": "Inspect revision history and factors ↗",
+    "lens.private": "Private",
+    "lens.public": "Public",
+    "lens.date": "Task updates",
+    "lens.sort": "Rank by {name}",
+    "lens.baseline": "Priority",
+    "lens.cadence": "Activity",
+    "lens.weight": "Default",
+    "lens.source": "Evidence ↗",
+    "method.v2": "B represents task priorities. P is 1.25 for private banks and 0.75 for public ones. Each task revision is m months old. Count one per month, halving its influence every four months. F rewards activity with diminishing returns. Normalize W to 100% with 0.01% precision.",
+    "legacy.help": "MIX v1 uses the previous formula on the same data. Δ v1 = (current MIX − MIX v1) × 100.",
+    "readings": "Sources",
+    "weights.empty": "Set at least one positive weight",
+    "find.expand": "Search all models",
     "impactEmpty": "Try a preset or move a slider to see the effect on MIX.",
     "impactNote": "MIX changes use the same models, imputation policy and scale.",
-    "impact": "Largest shifts vs. original weights",
+    "impact": "Largest changes vs. MIX v2 defaults",
     "sources": "See sources",
-    "release.pending": "GPT-6.3 Astra scored 85.22% on VCB, 49.28% on VCB 1–100 and 18.50% on ProgramBench. Its MIX is pending FC, SWE and TB results from AA Coding Agent.",
-    "release.aa": "AA Intelligence v5.0.2 serves as a reference. MIX keeps the original weights and the Claude Fable 5.2 anchor. Scores borrowed from another release are marked as estimates.",
-    "release.data": "VALS released VCB 1.1.1 on November 23. Every test substep must now pass, so changes across versions can reflect grading alone. VCB 1–100 stays on v1.1.",
-    "release.models": "The snapshot covers 29 models and 170 measurements. New entries include GPT-6.1 Sol, GPT-6.1 Terra, GLM-5.3 Flash and Muse Ember 1.1. The default view shows 18 models with at most two gaps.",
+    "release.pending": "Select MIX v1 to compare both formulas on the same readings.",
+    "release.aa": "FC and TB use AA’s standalone evaluations. AA Intelligence is a separate reference. The model drawer links to each source.",
+    "release.data": "MIX v2 combines task priorities, access to the test set and task revision history. Open Weight details on the board to inspect each factor.",
+    "release.models": "{models} models, {measured} measurements and {main} models on the default board.",
     "apply": "Save weights",
     "formula": "Current formula",
     "preset.web": "Web apps",
@@ -2676,7 +3028,7 @@ const I18N = {
     "aaToggle": "Show or hide AA reference",
     "aaScale": "Scaled AA Intelligence",
     "aaLabel": "AA reference",
-    "mixLabel": "MIX",
+    "mixLabel": "MIX v2",
     "metrics": "metrics",
     "models": "models",
     "nav.about": "About",
@@ -2700,14 +3052,14 @@ const I18N = {
     "view.chart": "Index",
     "view.table": "Metrics",
     "view.chartHint": "Select a model for details. Amber segments show estimates.",
-    "view.tableHint": "Select a value to edit its percentage, or a model for details",
+    "view.tableHint": "Sort by a column, edit a value or select ↗ for the benchmark guide.",
     "weights.title": "Weights",
-    "weights.original": "Original formula",
-    "weights.default": "Original",
+    "weights.original": "Weights and scoring",
+    "weights.default": "MIX v2",
     "weights.custom": "Custom weights",
-    "weights.reset": "Restore original weights",
-    "weights.sum": "BASE weight total {v}",
-    "weights.help": "Presets are examples. Base weights are used as entered. VCB and PB change the multiplier.",
+    "weights.reset": "Restore defaults",
+    "weights.sum": "Total {v} · rescaled to 100%",
+    "weights.help": "Drag or type relative weights. The percentage next to each metric shows its normalized share. Save to update the board.",
     "weights.weight": "Current coefficient {w}",
     "bench.title": "Benchmark guide",
     "bench.tasks": "Task set",
@@ -2717,7 +3069,6 @@ const I18N = {
     "bench.method": "Methodology",
     "bench.source": "Publisher",
     "bench.role": "Role in the index",
-    "bench.parts": "FC, SWE and TB enter BASE individually. The AA Coding aggregate provides context.",
     "bench.reference": "Same-anchor comparison with MIX",
     "scope.title": "How to use this index",
     "scope.personal": "I built this index to choose coding models I would use and pay for over time. I look at the skill each benchmark tests, the difficulty of its tasks and how well it distinguishes models. As public tasks age, I revisit their weight.",
@@ -2767,7 +3118,7 @@ const I18N = {
     'controls.norm': 'Normalisation',
     'controls.normTip': 'Changes the displayed scale only, never the ranking.',
     'controls.impute': 'Imputation',
-    'controls.imputeTip': 'Recommended: same-family / nearby observed; Conservative: lowest observed for that metric; Zero: blanks count as 0.',
+    'controls.imputeTip': 'Recommended uses related models, conservative uses preset floors and zero retains the weight of a missing score. A missing CB always redistributes its weight.',
     'controls.sort': 'Sort',
     'controls.font': 'Font',
     'controls.size': 'Text size',
@@ -2831,7 +3182,7 @@ const I18N = {
     "chart.sub.max": "Max = 1.000 · MIX and AA each use their own maximum",
     "chart.sub.raw": "Raw · AA ÷ 100 · Gap = (MIX − AA) × 100",
     "chart.empty": "No matching models.",
-    'chart.aria': '{name}, MIX {v}, AA {aa}, gap {gap}',
+    "chart.aria": "{name}, MIX {v}, {ref} {aa}, gap {gap}",
     'status.observed': 'Observed',
     'status.manual': 'Edited',
     'status.filled': 'User-filled',
@@ -2843,17 +3194,6 @@ const I18N = {
     'status.na': 'n/a',
     'th.model': 'Model',
     'th.missing': 'Missing',
-    'th.base': 'Base',
-    'th.mult': 'Mult',
-    'th.baseTip': 'Linear weighted base',
-    'th.w.fc': 'FrontierCode-AA 2.0 · weight 0.35',
-    'th.w.cb': 'CursorBench 4.1 · weight 0.20; formula fallback when missing',
-    'th.w.swe': 'SWE-Atlas-QnA-AA · weight 0.15',
-    'th.w.tb': 'Terminal-Bench 4.1 · weight 0.15',
-    'th.w.vcb100': 'VCB 1-100 v1.1 · weight 0.10',
-    'th.w.fswe': 'FrontierSWE v2 · weight 0.05',
-    'th.w.vcb': 'Vibe Code Bench v1.1.1 · multiplier 0.8 + 0.1×VCB',
-    'th.w.pb': 'VALS ProgramBench Accuracy · multiplier +1.0×PB',
     'table.empty': 'No models match this filter. Try “All”.',
     'table.refPool': 'reference pool',
     'table.missingDots': '{n}/8 missing',
@@ -2892,14 +3232,14 @@ const I18N = {
     'method.impute': 'Missing data',
     'method.aa': 'AA cross-check',
     'method.caveats': 'Caveats',
-    "method.impute.p1": "<b>Missing CB</b> gives half its weight to FC and one quarter each to TB and FSWE. With the original weights these additions are 0.10, 0.05 and 0.05.",
-    "method.impute.p2": "<b>Missing PB</b> uses a measured sibling, a nearby peer or the observed floor. Each proxy is marked as an estimate.",
-    "method.impute.p3": "<b>Missing VCB100 or FSWE</b> uses siblings or comparable models. See fit details for each estimate and its source.",
+    "method.impute.p1": "<b>Measured and edited</b>　Inputs X are fractions. Q is 1 for measured and manual values. Missing CB has Q = 0, so its weight is redistributed proportionally.",
+    "method.impute.p2": "<b>Estimates</b>　PB, VCB100 and FSWE borrow from related models or peers. Both recommended estimates and floors get half weight, Q = 0.5.",
+    "method.impute.p3": "<b>Zero policy</b>　Apart from CB, blanks without an estimate and gaps in zero mode keep their weight and score zero. A zero denominator gives a raw score of zero.",
     "method.note": "<b>Reading the cells</b>　≈ indicates an estimate, fallback redistributes CB and — counts as zero. Coverage includes measurements and manual entries.",
     "method.aa.p1": "AA Intelligence Index v5.0.2 measures general intelligence on a 100-point scale. It serves only as a reference.",
     "method.aa.p2": "With <b>Fable = 1</b>, divide MIX and AA by their respective Fable 5.2 values. <b>Max = 1</b> divides each by its own maximum across the entire pool. <b>Raw</b> divides AA by 100.",
     "method.aa.p3": "Δ AA = (MIX − scaled AA) × 100. A positive gap means coding performance is stronger relative to the anchor. Gaps use unrounded scores.",
-    'method.caveat.p1': '<b>Across harnesses:</b> AA Coding Agent uses an agent harness, CursorBench uses model effort tiers, VALS uses OpenHands. These are not like-for-like conditions.',
+    "method.caveat.p1": "<b>Sources</b>　FC and TB prioritize standalone AA evaluations, then matching versions and efforts on the AA leaderboard or model pages. SWE uses AA Coding Agent. CB takes the highest published score. Harnesses, effort and budgets vary.",
     'method.caveat.p2': '<b>Point scores:</b> public leaderboards mostly publish means without confidence intervals. A 0.5-point gap can be noise.',
     'method.caveat.p3': '<b>Fitting uncertainty:</b> amber numbers are estimates, not measurements. Before betting a key decision on a fitted value, run a small-sample check on your own tasks.',
     'cost.title': 'Cost reference model',
@@ -2919,14 +3259,14 @@ const I18N = {
     'drawer.reset': 'Reset this model',
     'drawer.done': 'Done',
     'drawer.next': 'Next →',
-    'drawer.scoreSub': 'raw {raw} · base {base} × {mult} · AA {aa}',
+    "drawer.scoreSub": "Raw {raw} · MIX v1 {legacy} · AA {aa}",
     'drawer.badge': '{n}/8 missing',
     'drawer.placeholder.fallback': 'fallback',
     'drawer.placeholder.zero': '0 (blank)',
-    "drawer.hint.core": "Weight {w}",
+    "drawer.hint.core": "Effective weight {w}",
     'drawer.reset.title': 'Restore initial / fitted value',
-    'drawer.breakdown': 'Contribution',
-    'drawer.cbFallback': 'CB missing: weights fell back',
+    "drawer.breakdown": "Weights and contributions",
+    "drawer.cbFallback": "Missing CB. Other weights rescaled proportionally.",
     'drawer.note.aa': 'AA cross-check: ',
     'drawer.note.aaText': 'AA {v} · same-anchor {anchor} · gap {gap} pt',
     'drawer.note.aaNa': 'Not listed by AA',
@@ -2937,7 +3277,7 @@ const I18N = {
     "drawer.note.fitted.none": "None",
     'drawer.note.tip': 'Tip: ',
     "drawer.note.tipText": "Enter percentages. Blank fields follow the available imputation or fallback rule. Other gaps count as zero.",
-    'tooltip.aaLine': 'AA {aa} · same-anchor {anchor} · gap {gap} pt<br>BASE {base} × MULT {mult} = RAW {raw}',
+    "tooltip.aaLine": "AA {aa} · scaled {anchor} · Δ AA {gap} pt<br>RAW {raw} · MIX v1 {legacy} · Δ v1 {shift} pt",
     'modal.title': 'Add a custom model',
     "modal.sub": "Enter percentages for the eight inputs. For example, 49.18 means 49.18%. Leave missing inputs blank.",
     'modal.close': 'Close',
@@ -3001,13 +3341,15 @@ let resetTimer = null;
 let resetArmed = false;
 let lastFocusedDrawer = null;
 let lastFocusedModal = null;
-const BASE_KEYS = KEYS.filter((key) => METRICS[key].kind === 'core');
-const DEFAULT_WEIGHTS = Object.freeze({ ...Object.fromEntries(BASE_KEYS.map((key) => [key, METRICS[key].weight])), vcb: .1, pb: 1 });
-const WORKSPACE_KEY = 'cmi-workspace-' + RELEASE_DATE;
+const DEFAULT_WEIGHTS = Object.freeze(publishedWeights(METRICS, AS_OF));
+const weightSum = w => KEYS.reduce((s,k) => s + w[k], 0);
+const normalized = w => byKey(k => w[k] / (weightSum(w) || 1));
+const isCustom = () => KEYS.some(k => state.weights[k] !== DEFAULT_WEIGHTS[k]);
+const WORKSPACE_KEY = 'cmi-workspace-v2-' + RELEASE_DATE;
 const originalById = new Map(INITIAL_MODELS.map((model) => [model.id, model]));
 
 function freshModels() {
-  return clone(INITIAL_MODELS).map((model) => ({ ...model, edited: {}, custom: false }));
+  return clone(INITIAL_MODELS).map((model) => ({ ...model, originalMetrics: originalById.get(model.id).metrics, edited: {}, custom: false }));
 }
 
 function saveWorkspace() {
@@ -3015,7 +3357,7 @@ function saveWorkspace() {
   const custom = [];
   models.forEach((model) => {
     if (model.custom) {
-      custom.push({ id: model.id, name: model.name, labKey: model.labKey, aa: model.aa, metrics: model.metrics });
+      custom.push({ id: model.id, name: model.name, labKey: model.labKey, aa: model.aa, releaseDate:model.releaseDate, metrics: model.metrics });
     } else {
       const baseline = originalById.get(model.id);
       const values = KEYS.filter((key) => model.edited[key] || model.metrics[key] !== baseline.metrics[key]);
@@ -3031,7 +3373,7 @@ function restoreWorkspace() {
     if (typeof saved.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(saved.date)) state.date = saved.date;
     const valid = (value, max = 1) => Number.isFinite(value) && value >= 0 && value <= max;
     KEYS.forEach((key) => {
-      if (valid(saved.weights?.[key], 2)) state.weights[key] = saved.weights[key];
+      if (valid(saved.weights?.[key], 100)) state.weights[key] = saved.weights[key];
     });
     models.forEach((model) => {
       const changes = saved.changes?.[model.id];
@@ -3048,50 +3390,14 @@ function restoreWorkspace() {
       const labKey = Object.hasOwn(LABS, item.labKey) ? item.labKey : 'other';
       const metrics = Object.fromEntries(KEYS.map((k) => [k, valid(item.metrics?.[k]) ? item.metrics[k] : null]));
       models.push({ id: item.id, name: item.name, short: item.name, labKey, lab: LABS[labKey].name,
-        metrics, aa: valid(item.aa, 100) ? item.aa : null, aaVariant: 'User', custom: true, suggest: {},
+        releaseDate:validDate(item.releaseDate) ? item.releaseDate : null, metrics, aa: valid(item.aa, 100) ? item.aa : null, aaVariant: 'User', custom: true, suggest: {},
         edited: Object.fromEntries(KEYS.filter((k) => metrics[k] !== null).map((k) => [k, true])), note: t('custom.note') });
     }
   } catch {}
 }
 
-function effectiveWeights(cbMissing, weights) {
-  const w = { ...weights };
-  if (cbMissing) {
-    w.fc += w.cb / 2;
-    w.tb += w.cb / 4;
-    w.fswe += w.cb / 4;
-    w.cb = 0;
-  }
-  return w;
-}
-
-function multiplierText() {
-  return `0.8 + ${state.weights.vcb.toFixed(2)}·VCB + ${state.weights.pb.toFixed(2)}·PB`;
-}
-
-/* =========================================================================
-   Computation
-   ========================================================================= */
-
 function getEffective(model, key) {
-  const raw = model.metrics[key];
-  if (raw !== null && raw !== undefined && raw !== '') {
-    const value = Number(raw);
-    if (Number.isFinite(value)) {
-      if (!model.edited?.[key]) return { value, status: 'observed' };
-      return { value, status: originalById.get(model.id)?.metrics[key] == null ? 'filled' : 'manual' };
-    }
-  }
-
-  // CursorBench is special: the formula reweights instead of imputing.
-  if (key === 'cb') return { value: null, status: 'fallback' };
-
-  const s = model.suggest && model.suggest[key];
-  if (!s) return { value: 0, status: 'missing' };
-
-  if (state.impute === 'recommended') return { value: Number(s.rec) || 0, status: 'fitted' };
-  if (state.impute === 'floor') return { value: Number(s.floor) || 0, status: 'fitted' };
-  return { value: 0, status: 'missing' };
+  return effectiveInput(model, key, state.impute);
 }
 
 function statusMeta(status) {
@@ -3130,65 +3436,19 @@ function fitSrcText(src) {
 }
 
 function computeAll(weights = state.weights) {
-  const rows = models.map((model) => {
-    const eff = {};
-    KEYS.forEach((k) => { eff[k] = getEffective(model, k); });
-
-    const cbMissing = eff.cb.value === null || eff.cb.value === undefined;
-    const w = effectiveWeights(cbMissing, weights);
-
-    const contributions = {
-      fc: w.fc * (eff.fc.value ?? 0),
-      cb: w.cb * (eff.cb.value ?? 0),
-      swe: w.swe * (eff.swe.value ?? 0),
-      tb: w.tb * (eff.tb.value ?? 0),
-      vcb100: w.vcb100 * (eff.vcb100.value ?? 0),
-      fswe: w.fswe * (eff.fswe.value ?? 0)
-    };
-
-    const base = Object.values(contributions).reduce((a, b) => a + b, 0);
-    const vcb = eff.vcb.value ?? 0;
-    const pb = eff.pb.value ?? 0;
-    const mult = .8 + w.vcb * vcb + w.pb * pb;
-    const raw = base * mult;
-
-    const missing = KEYS.filter((k) => model.metrics[k] === null || model.metrics[k] === undefined || model.metrics[k] === '');
-    const missingCount = missing.length;
-
-    return { model, eff, w, contributions, base, mult, raw, missing, missingCount, cbMissing };
-  });
-
-  const fable = rows.find((r) => r.model.id === 'claude-fable-5-2') || rows[0];
-  const fableRaw = fable?.raw || 1;
-  const maxRaw = Math.max(...rows.map((r) => r.raw)) || 1;
-  const aaRows = rows.filter((r) => r.model.aa !== null && r.model.aa !== undefined);
-  const maxAA = Math.max(...aaRows.map((r) => Number(r.model.aa)), 1);
-  const fableAA = (fable && fable.model.aa !== null && fable.model.aa !== undefined) ? Number(fable.model.aa) : maxAA;
-
-  rows.forEach((r) => {
-    if (state.norm === 'fable') {
-      r.display = r.raw / fableRaw;
-      r.aaDisplay = (r.model.aa === null || r.model.aa === undefined) ? null : Number(r.model.aa) / fableAA;
-    } else if (state.norm === 'max') {
-      r.display = r.raw / maxRaw;
-      r.aaDisplay = (r.model.aa === null || r.model.aa === undefined) ? null : Number(r.model.aa) / maxAA;
-    } else {
-      r.display = r.raw;
-      r.aaDisplay = (r.model.aa === null || r.model.aa === undefined) ? null : Number(r.model.aa) / 100;
-    }
-
-    r.gap = r.aaDisplay === null ? null : (r.display - r.aaDisplay) * 100;
-  });
-
-  return { rows, fableRaw, maxRaw, maxAA, fableAA };
+  return scoreModels(models, weights, state);
 }
 
-function getVisible(computed) {
+function getVisible(computed, all = false) {
   let rows = computed.rows;
-  const query = state.query.trim().toLowerCase();
-  if (query) rows = rows.filter(({ model }) => (model.name + ' ' + model.short).toLowerCase().includes(query));
+  const words = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length) rows = rows.filter(({model}) => {
+    const text = [model.name, model.short, model.lab, model.id].join(' ').toLowerCase();
+    return words.every(word => text.includes(word));
+  });
   if (state.lab) rows = rows.filter(({ model }) => model.labKey === state.lab);
-  if (state.filter === 'strict') rows = rows.filter((r) => r.missingCount <= 2);
+  if (all) return rows;
+  if (state.filter === 'strict') rows = rows.filter(r => KEYS.length - r.missingCount >= FIELDS_REQUIRED);
   else if (state.filter === 'strict1') rows = rows.filter((r) => r.missingCount <= 1);
   else if (state.filter === 'complete') rows = rows.filter((r) => r.missingCount === 0);
 
@@ -3198,6 +3458,11 @@ function getVisible(computed) {
 function sortRows(rows) {
   const by = state.sort;
   rows.sort((a, b) => {
+    if (KEYS.includes(by)) {
+      const value = r => ['fallback','missing'].includes(r.eff[by].status) ? -1 : r.eff[by].value;
+      return value(b) - value(a) || b.display - a.display;
+    }
+    if (by === 'shift' || by === 'legacy') return (b[by] ?? -Infinity) - (a[by] ?? -Infinity) || b.display - a.display;
     if (by === 'aa') {
       const av = a.model.aa ?? -1;
       const bv = b.model.aa ?? -1;
@@ -3214,13 +3479,14 @@ function sortRows(rows) {
 function render(opts = {}) {
   hideTooltip();
   lastComputed = computeAll();
-  const anchor = state.norm === 'fable' ? lastComputed.rows.find((r) => r.model.id === 'claude-fable-5-2')?.raw : Math.max(...lastComputed.rows.map((r) => r.raw));
+  const anchor = lastComputed.anchorRaw;
   if (state.norm !== 'raw' && !anchor) {
     state.norm = 'raw';
     lastComputed = computeAll();
     showToast(t('weights.zeroAnchor'));
   }
   const visible = getVisible(lastComputed);
+  renderLens();
 
   const leaders = [...visible].sort((a, b) => b.display - a.display);
 
@@ -3299,34 +3565,53 @@ function logo(model) {
   return `<svg aria-hidden="true" class="model-logo"><use href="#logo-${model.labKey}"/></svg>`;
 }
 
+function emptyFilterAction() {
+  return state.filter !== 'all' && getVisible(lastComputed, true).length
+    ? `<button type="button" data-expand>${t('find.expand')}</button>`
+    : `<button type="button" data-clear>${t('find.clear')}</button>`;
+}
+
 function renderChart(visible, opts = {}) {
   const rows = $('#chart-rows');
-  const maxValue = Math.max(0, ...visible.map(r => Math.max(r.display, state.showAA ? r.aaDisplay ?? 0 : 0)));
+  const old = state.reference === 'legacy';
+  const ref = r => old ? r.legacy : r.aaDisplay;
+  const maxValue = Math.max(0, ...visible.map(r => Math.max(r.display, state.reference ? ref(r) ?? 0 : 0)));
   const scale = Math.max(state.norm === 'raw' ? .1 : 1, Math.ceil(maxValue * 10) / 10);
   $('#chart-scale-ticks').innerHTML = [0, .25, .5, .75, 1].map(x => `<span>${fmt(x * scale, 2)}</span>`).join('');
-  $('#chart-subtitle').textContent = state.showAA ? t('chart.sub.' + state.norm) : t('hint.anchor.' + state.norm);
-  $('#chart-wrap').classList.toggle('solo', !state.showAA);
-  $('#aa-legend').setAttribute('aria-pressed', state.showAA);
-  $$('.chart-scale button').forEach(b => b.setAttribute('aria-pressed', state.sort === b.dataset.sort));
+  $('#chart-subtitle').textContent = old ? t('legacy.help') : state.reference ? t('chart.sub.' + state.norm) : t('hint.anchor.' + state.norm);
+  $('#chart-wrap').classList.toggle('solo', !state.reference);
+  $('#chart-wrap').classList.toggle('legacy', old);
+  $('#aa-legend').setAttribute('aria-pressed', state.reference === 'aa');
+  $('#old-legend').setAttribute('aria-pressed', old);
+  const heads = $$('.chart-scale button');
+  heads[1].firstChild.textContent = old ? 'v1 ' : 'AA ';
+  heads[1].title = old ? t('legacy.help') : t('aaScale');
+  heads[1].dataset.sort = old ? 'legacy' : 'aa';
+  heads[2].firstChild.textContent = old ? 'Δ v1 ' : 'Δ AA ';
+  heads[2].dataset.sort = old ? 'shift' : 'gap';
+  heads.forEach(b => b.setAttribute('aria-pressed', state.sort === b.dataset.sort));
   if (!visible.length) {
-    rows.innerHTML = `<div class="chart-empty">${t('chart.empty')} <button type="button" data-clear>${t('find.clear')}</button></div>`;
+    rows.innerHTML = `<div class="chart-empty">${t('chart.empty')} ${emptyFilterAction()}</div>`;
     return;
   }
   const animate = !reduceMotion && !document.documentElement.classList.contains('quiet') && opts.animate !== false;
   const previous = new Map(animate ? $$('.chart-row', rows).map(row => [row.dataset.id, row.offsetTop]) : []);
   rows.innerHTML = visible.map((r, i) => {
-    const {model, gap, aaDisplay, display} = r;
+    const {model, display} = r;
+    const gap = old ? r.shift : r.gap;
+    const aaDisplay = ref(r);
     const gapText = gap == null ? '—' : Math.abs(gap) < .05 ? '0.0' : signed(gap);
     const coverage = KEYS.map(k => {
       const status = r.eff[k].status;
       return `<i class="${status}" title="${METRICS[k].label} · ${statusMeta(status).label}"></i>`;
     }).join('');
     const manual = Object.keys(model.edited).length || model.custom;
-    const label = t('chart.aria', {name:model.name, v:fmt(display), aa:fmt(aaDisplay), gap:gapText});
+    const label = t('chart.aria', {name:model.name, v:fmt(display), ref:old?'MIX v1':'AA', aa:fmt(aaDisplay), gap:gapText});
     return `<div class="chart-row" role="listitem" data-id="${model.id}" style="--bar:${display / scale * 100}%;--aa:${(aaDisplay || 0) / scale * 100}%">
       <span class="position">${String(i + 1).padStart(2, '0')}</span>
       <button class="model-line" type="button" aria-label="${escapeHtml(label)}">
         ${logo(model)}<span class="model-name">${escapeHtml(model.name)}</span>
+        ${KEYS.includes(state.sort) ? `<small class="sort-reading">${tooltipMetricText(r,state.sort)}</small>` : ''}
         ${manual ? `<small class="edited">${t('edited')}</small>` : ''}
       </button>
       <div class="chart-track">
@@ -3464,7 +3749,7 @@ function bindRadar(panel, pair, usable) {
 function renderTable(visible) {
   const tbody = $('#table-body');
   if (!visible.length) {
-    tbody.innerHTML = `<tr><td colspan="15" style="padding:40px;text-align:center;color:var(--muted)">${t('table.empty')}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="15" style="padding:40px;text-align:center;color:var(--muted)">${t('table.empty')} ${emptyFilterAction()}</td></tr>`;
     return;
   }
 
@@ -3494,7 +3779,7 @@ function renderTable(visible) {
 
       const stateClass = e.status === 'fitted' ? 'is-fit' : `is-${e.status}`;
       const label = escapeHtml(t('edit.percent', { name: r.model.name, metric: METRICS[k].label }));
-      return `<td class="c-metric ${stateClass}" title="${escapeHtml(title)}"><button type="button" class="cell-value" data-metric="${k}" aria-label="${label} · ${text}">${text}</button></td>`;
+      return `<td class="c-metric ${stateClass} ${state.sort === k ? 'metric-sorted' : ''}" title="${escapeHtml(title)}"><button type="button" class="cell-value" data-metric="${k}" aria-label="${label} · ${text}">${text}</button></td>`;
     }).join('');
 
     const gapText = r.gap === null ? '—' : Math.abs(r.gap) < .05 ? '0.0' : signed(r.gap);
@@ -3519,8 +3804,8 @@ function renderTable(visible) {
           <span class="missing-count">${r.missingCount}/8</span>
         </td>
         ${metricCells}
-        <td class="c-base">${fmt(r.base)}</td>
-        <td class="c-mult">${r.mult.toFixed(2)}×</td>
+        <td class="c-base">${fmt(r.legacy)}</td>
+        <td class="c-mult">${signed(r.shift)}</td>
       </tr>`;
   }).join('');
 }
@@ -3550,7 +3835,7 @@ function editTableCell(button, id) {
     if (commit && !valid && focus) { input.reportValidity(); return; }
     done = true;
     if (commit && !valid) showToast(t('edit.invalid'));
-    if (commit && valid && input.value !== input.defaultValue) {
+    if (commit && valid) {
       const value = input.value === '' ? null : input.valueAsNumber / 100;
       if (value !== original) {
         model.metrics[key] = value;
@@ -3595,11 +3880,169 @@ function quantileSorted(sorted, q) {
 
 /* Distribution explorer */
 
+/* Release dates are UTC calendar days. The vertical axis is always pre-anchor RAW. */
+function validDate(value) {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value);
+}
+
+function releaseURL(model) {
+  return model.custom ? '' : 'https://artificialanalysis.ai/models/' + (model.aaSlug || model.id);
+}
+
+const timeline = (() => {
+  const chart = $('#release-plot');
+  const select = $('#time-select');
+  const labels = $('#time-labels');
+  let rows = [], selected = '';
+  const day = 86400000;
+  const dateOf = r => Date.parse(r.model.releaseDate) / day;
+  const level = r => (r.model.custom || Object.keys(r.model.edited).length) ? 'manual'
+    : r.missingCount > KEYS.length - FIELDS_REQUIRED ? 'partial' : 'main';
+  const index = () => rows.findIndex(r => r.model.id === selected);
+
+  function display(i) {
+    const r = rows[i];
+    if (!r) return;
+    selected = r.model.id;
+    select.value = selected;
+    const point = chart.querySelector('[data-point="' + i + '"]');
+    if (!point) return;
+    for (const p of $$('[data-point]', chart)) {
+      p.classList.toggle('current',p === point);
+    }
+    const x = point.getAttribute('cx'), y = point.getAttribute('cy');
+    $('#time-ring').setAttribute('cx', x);
+    $('#time-ring').setAttribute('cy', y);
+    $('#time-cursor').setAttribute('d', `M${x} ${chart.dataset.bottom} V${y} H${chart.dataset.left}`);
+    $('#time-ring').setAttribute('class',level(r));
+    $('#time-logo').innerHTML = logo(r.model);
+    $('#time-raw').textContent = fmt(r.raw,4);
+    $('#time-coverage').textContent = (KEYS.length-r.missingCount) + '/8';
+    $('#time-date').textContent = r.model.releaseDate;
+    if (r.model.custom) $('#time-date').removeAttribute('href');
+    else $('#time-date').href = releaseURL(r.model);
+    $('#time-mix').textContent = fmt(r.display);
+    $('#time-ordinal').textContent = (i+1) + ' / ' + rows.length;
+    $('#time-inspect').dataset.inspect = r.model.id;
+    $('#time-name').textContent = r.model.name;
+    chart.setAttribute('aria-label', t('time.aria', {name:r.model.name,date:r.model.releaseDate,raw:fmt(r.raw,4)}));
+  }
+
+  function draw() {
+    if (!rows.length || !chart.clientWidth) return;
+    const width = chart.clientWidth, height = chart.clientHeight;
+    const narrow = width < 530;
+    const left = narrow ? 34 : 46, right = width - (narrow ? 14 : 24);
+    const top = 25, bottom = height - 30;
+    const first = dateOf(rows[0]), last = dateOf(rows.at(-1));
+    const start = first === last ? first - 2 : first;
+    const end = first === last ? first + 2 : last;
+    const ceiling = Math.max(.1, Math.ceil(Math.max(...rows.map(r => r.raw)) * 10) / 10);
+    const x = date => left + (right-left) * (date-start) / (end-start);
+    const y = value => bottom - (bottom-top) * value / ceiling;
+    const marks = [];
+    const divisions = ceiling >= .3 && ceiling <= .7 ? Math.round(ceiling * 10) : 5;
+    for (let j=0; j<=divisions; j++) {
+      const raw = ceiling*j/divisions, h = y(raw);
+      marks.push(`<line x1="${left}" x2="${right}" y1="${h}" y2="${h}"/><text text-anchor="end" x="${left-9}" y="${h+4}">${fmt(raw,2)}</text>`);
+    }
+    const ticks = Math.min(end-start, Math.max(2, Math.min(7,Math.floor((right-left)/90))));
+    for (let j=0; j<=ticks; j++) {
+      const date = Math.round(start + j * (end-start)/ticks);
+      const pos = x(date);
+      const iso = new Date(date*day).toISOString().slice(0,10);
+      const tick = end-start < 330 ? iso.slice(5).replace('-','/') : iso.slice(2).replaceAll('-','/');
+      marks.push(`<line class="time-grid-v" x1="${pos}" x2="${pos}" y1="${top}" y2="${bottom}"/><text x="${pos}" y="${bottom+22}" text-anchor="${j===ticks?'end':j===0?'start':'middle'}">${tick}</text>`);
+    }
+    const points = rows.map((r,i) => ({r,i,x:x(dateOf(r)),y:y(r.raw)}));
+    const dots = points.map(p => `<circle data-point="${p.i}" class="${level(p.r)}" cx="${p.x}" cy="${p.y}" r="${narrow?4.5:5.5}"><title>${escapeHtml(p.r.model.name)} · ${p.r.model.releaseDate} · RAW ${fmt(p.r.raw,4)}</title></circle>`);
+    // Label a few extremes, avoiding collisions with neighboring labels and points.
+    const boxes = [], names = [];
+    const ranked = [...points].sort((a,b)=>b.r.raw-a.r.raw);
+    for (const p of new Set([ranked[0],points.at(-1),ranked.at(-1),points[0],ranked[1],ranked[2]])) {
+      if (!p || !labels.checked || boxes.length >= (narrow ? 2 : 5)) break;
+      if (p.r.model.custom && p.r.model.short.length > 16) continue;
+      const text = p.r.model.short;
+      const w = text.length * 7 + 6;
+      for (const [dx,dy] of [[12,0],[-w-10,0],[-w+8,-17],[-w+8,18],[-7,-18],[-7,18]]) {
+        const l = p.x+dx, t = p.y+dy-8;
+        if (l < left || l+w > right || t < 1 || t+17 > bottom) continue;
+        if (points.some(d=> d.x>l-7 && d.x<l+w+7 && d.y>t-6 && d.y<t+23)) continue;
+        if (boxes.some(b=>b.l<l+w+4 && b.l+b.w>l-4 && Math.abs(b.t-t)<20)) continue;
+        boxes.push({l,t,w});
+        names.push(`<text class="time-label" x="${l}" y="${t+12}">${escapeHtml(text)}</text>`);
+        break;
+      }
+    }
+    chart.dataset.bottom = bottom;
+    chart.dataset.left = left;
+    chart.innerHTML = `<g class="time-grid">${marks.join('')}</g>
+      <path id="time-cursor"/><circle id="time-ring" r="11"/>${dots.join('')}${names.join('')}`;
+    display(index());
+  }
+
+  function render(pool) {
+    rows = pool.filter(r=> validDate(r.model.releaseDate)).sort((a,b) => dateOf(a)-dateOf(b) || b.raw-a.raw);
+    const full = pool.length;
+    $('#time-count').textContent = rows.length ? rows[0].model.releaseDate + ' — ' + rows.at(-1).model.releaseDate + ' · ' + t('dist.members',{n:rows.length}) : '';
+    $('#time-omitted').textContent = full > rows.length ? t('time.omitted',{n:full-rows.length}) : '';
+    $('#time-manual').hidden = !rows.some(r => level(r)==='manual');
+    $('#time-layout').hidden = !rows.length;
+    $('#time-empty').hidden = !!rows.length;
+    $('#time-prev').disabled = $('#time-next').disabled = rows.length < 2;
+    if (!rows.length) {
+      chart.replaceChildren();
+      select.replaceChildren();
+      return;
+    }
+    select.replaceChildren(...rows.map(r => new Option(r.model.releaseDate.slice(5) + ' · ' + r.model.name, r.model.id)));
+    if (index() < 0) selected = rows.reduce((best,r) => r.raw > best.raw ? r : best).model.id;
+    draw();
+  }
+  function advance(step) {
+    if (rows.length) display((index()+step+rows.length)%rows.length);
+  }
+  $('#time-prev').addEventListener('click',()=>advance(-1));
+  $('#time-next').addEventListener('click',()=>advance(1));
+  select.addEventListener('change',()=>display(select.selectedIndex));
+  labels.addEventListener('change',draw);
+  chart.addEventListener('keydown',e=>{
+    if (['ArrowLeft','ArrowRight','Home','End','Enter'].includes(e.key)) e.preventDefault();
+    if (e.key==='ArrowLeft' || e.key==='ArrowRight') advance(e.key==='ArrowLeft' ? -1 : 1);
+    if (e.key==='Home') display(0);
+    if (e.key==='End') display(rows.length-1);
+    if (e.key==='Enter' && selected) openDrawer(selected);
+  });
+  function nearest(event) {
+    const box = chart.getBoundingClientRect();
+    let dist = event.pointerType==='touch' ? 24 : 17;
+    let target = -1;
+    for (const p of $$('[data-point]', chart)) {
+      const d = Math.hypot(event.clientX-box.left-p.cx.baseVal.value,event.clientY-box.top-p.cy.baseVal.value);
+      if (d<=dist) {dist=d;target=Number(p.dataset.point);}
+    }
+    return target;
+  }
+  chart.addEventListener('pointermove',e=>{
+    if (e.pointerType==='touch') return;
+    const i = nearest(e);
+    chart.style.cursor = i<0?'default':'pointer';
+    if (i>=0 && i!==index()) display(i);
+  });
+  chart.addEventListener('click',e=>display(nearest(e)));
+  if (window.ResizeObserver) new ResizeObserver(draw).observe(chart);
+  else window.addEventListener('resize',draw);
+  return {render, reset(){ selected=''; labels.checked=true; }};
+})();
+
+
 let distributionView = null;
 
 function renderDistribution(computed, visible) {
   const gap = state.distValue === 'gap';
   const pool = state.distScope === 'visible' ? visible : computed.rows;
+  timeline.render(pool);
   const valueOf = (row) => gap ? row.gap : row.display;
   const rows = pool.filter((row) => valueOf(row) !== null).sort((a, b) => valueOf(a) - valueOf(b));
   const format = (value) => gap ? signed(value, 1) : fmt(value);
@@ -5287,36 +5730,143 @@ function updateCounts(computed) {
   $('#hero-total-count').textContent = counts.all;
 }
 
+const tones = {fc:'#5395ff', cb:'#22cddd', swe:'#a488ff', tb:'#f4aa63', vcb100:'#5ed9a5', fswe:'#ec8dcb', vcb:'#8682ff', pb:'#a0b1cb'};
+let activeMetric = 'fc';
+let lensKey = '';
+
+function renderSnapshot() {
+  const counts = INITIAL_MODELS.map(m => KEYS.filter(k => m.metrics[k] != null).length);
+  $('#release-summary').textContent = t('release.models', {
+    models:counts.length, measured:counts.reduce((a,b) => a+b,0), main:counts.filter(c => c >= FIELDS_REQUIRED).length
+  });
+  $('#published-weights').innerHTML = KEYS.map(k => `
+    <button class="weight-row" type="button" data-explain="${k}">
+      <span>${METRICS[k].short}</span>
+      <span class="weight-track"><i style="--w:${DEFAULT_WEIGHTS[k]}%;--c:${tones[k]}"></i></span>
+      <span>${DEFAULT_WEIGHTS[k].toFixed(2)}%</span>
+    </button>`).join('');
+}
+
+function renderLens() {
+  const signature = lang + KEYS.map(k => state.weights[k]).join('/');
+  if (lensKey === signature) return;
+  lensKey = signature;
+  const shares = normalized(state.weights);
+  const order = [...KEYS].sort((a,b) => shares[b] - shares[a]);
+  $('#lens-name').textContent = isCustom() ? t('weights.custom') : 'MIX v2';
+  $('#lens-summary').innerHTML = order.slice(0,2).map(k => `<span><i style="background:${tones[k]}"></i>${METRICS[k].short} <b>${pct(shares[k])}</b></span>`).join('');
+  $('#mix-strip').innerHTML = order.map(k => `<i style="flex:${shares[k]};background:${tones[k]}"></i>`).join('');
+  const share = KEYS.filter(k => METRICS[k].private).reduce((s,k) => s + shares[k],0);
+  $('#private-share').textContent = t('lens.private') + ' ' + pct(share);
+  $('#lens-tabs').innerHTML = KEYS.map(k => `<button type="button" data-factor="${k}" style="--tone:${tones[k]}">
+    <span><i></i>${METRICS[k].short}</span><b>${pct(shares[k])}</b>
+  </button>`).join('');
+  selectMetric(activeMetric);
+}
+
+function selectMetric(k) {
+  activeMetric = k;
+  for (const b of $$('[data-factor]')) b.setAttribute('aria-pressed', b.dataset.factor === k);
+  const m = METRICS[k];
+  const {privacy, cadence} = factors(m, AS_OF);
+  const steps = [
+    [t('lens.baseline'), m.base],
+    [t(m.private ? 'lens.private' : 'lens.public'), '× ' + privacy.toFixed(2)],
+    [t('lens.cadence'), '× ' + cadence.toFixed(3)],
+    [t('lens.weight'), DEFAULT_WEIGHTS[k].toFixed(2) + '%']
+  ];
+  $('#lens-readout').innerHTML = `<div>
+    <div class="lens-calculation">${steps.map(([label,value]) => `<span>${label}<b>${value}</b></span>`).join('')}</div>
+    <p>${escapeHtml(m.note[lang === 'zh' ? 0 : 1])}</p>
+    <small>${t('lens.date')} · ${m.updates.join(' / ')}</small>
+    </div><div class="lens-actions">
+    <a target="_blank" rel="noopener noreferrer" href="${escapeHtml(m.source)}">${t('lens.source')}</a>
+    <button type="button" class="btn btn-ghost" data-rank-metric>${t('lens.sort',{name:m.short})} ↓</button></div>`;
+}
+
+function bindLens() {
+  const lens = $('#weight-lens');
+  $('#lens-tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-factor]');
+    if (b) selectMetric(b.dataset.factor);
+  });
+  $('#lens-tabs').addEventListener('keydown', e => {
+    const step = {ArrowLeft:-1, ArrowRight:1}[e.key];
+    if (!step) return;
+    e.preventDefault();
+    selectMetric(KEYS[(KEYS.indexOf(activeMetric) + step + KEYS.length) % KEYS.length]);
+    $('#lens-tabs [aria-pressed=true]').focus();
+  });
+  $('#lens-readout').addEventListener('click', e => {
+    if (!e.target.closest('[data-rank-metric]')) return;
+    state.sort = activeMetric;
+    state.view = 'table';
+    lens.open = false;
+    render({animate:false});
+    const table = $('#metric-table');
+    const head = $('th[data-th="' + activeMetric + '"]', table);
+    table.scrollLeft = head.offsetLeft - table.clientWidth * .62;
+    $('button', head).focus({preventScroll:true});
+    $('#board').scrollIntoView({block:'start'});
+  });
+  $('#method').addEventListener('click', e => {
+    const b = e.target.closest('[data-explain],.formula-link');
+    if (!b) return;
+    e.preventDefault();
+    lens.open = true;
+    selectMetric(b.dataset.explain || activeMetric);
+    $('#lens-tabs [aria-pressed=true]').focus({preventScroll:true});
+    lens.scrollIntoView({block:'start'});
+  });
+}
+
 function buildControls() {
   for (const [key, lab] of Object.entries(LABS)) {
     $('#lab-filter').add(new Option(lab.name, key));
   }
+  const pivot = $('#metric-table th[data-th="legacy"]');
+  for (const k of KEYS) {
+    $('#sort-select').add(new Option(METRICS[k].label, k));
+    pivot.insertAdjacentHTML('beforebegin', `<th scope="col" class="num metric-head" data-th="${k}">
+      <button class="th-sort" type="button" data-sort="${k}">${METRICS[k].short} <span class="arrow">↕</span></button>
+      <a href="#guide-${k}">${METRICS[k].label} ↗</a></th>`);
+  }
   $('#weight-fields').innerHTML = KEYS.map((key) => `
-    <div class="weight-field"><span id="weight-label-${key}">${METRICS[key].short} <small>${METRICS[key].kind === 'core' ? 'BASE' : 'MULT'}</small></span>
-      <input type="range" data-weight="${key}" aria-labelledby="weight-label-${key}" min="0" max="2" step="0.01">
-      <input type="number" data-weight-entry="${key}" aria-labelledby="weight-label-${key}" min="0" max="2" step="0.01" inputmode="decimal"></div>`).join('');
+    <div class="weight-field"><span id="weight-label-${key}">${METRICS[key].short} <small></small></span>
+      <input type="range" data-weight="${key}" aria-labelledby="weight-label-${key}" min="0" max="100" step="0.01">
+      <input type="number" data-weight-entry="${key}" aria-labelledby="weight-label-${key}" min="0" max="100" step="0.01" inputmode="decimal"></div>`).join('');
+}
+
+function previewWeights() {
+  syncWorkspaceControls(getVisible(lastComputed).length);
+  syncInterface();
 }
 
 function syncWorkspaceControls(count) {
-  $('#model-search').value = state.query;
+  if ($('#model-search').value !== state.query) $('#model-search').value = state.query;
   $('#lab-filter').value = state.lab;
   $('#result-count').textContent = count;
   $('#result-count').title = t('find.count', { n: count, total: models.length });
   $('#clear-filters').hidden = !state.query && !state.lab && state.filter === 'strict';
-  const custom = KEYS.some((key) => state.weights[key] !== DEFAULT_WEIGHTS[key]);
+  const custom = isCustom();
   $('#weight-status').textContent = t(custom ? 'weights.custom' : 'weights.default');
   $('#weight-settings').classList.toggle('custom', custom);
   $('#weight-default').disabled = !custom;
-  $('#weight-sum').textContent = t('weights.sum', { v: BASE_KEYS.reduce((sum, key) => sum + state.weights[key], 0).toFixed(2) });
-  $('#active-equation').textContent = 'BASE = ' + BASE_KEYS.map((k) => state.weights[k].toFixed(2) + '·' + METRICS[k].short).join(' + ') + '\nMULT = ' + multiplierText();
+  const total = weightSum(state.weights);
+  $('#weight-sum').textContent = total ? t('weights.sum', { v: total.toFixed(2) }) : t('weights.empty');
+  $('#save-weights').disabled = !total;
+  const shares = normalized(state.weights);
+  for (const k of KEYS) $('#weight-label-' + k + ' small').textContent = pct(shares[k], 1);
+  $('#active-equation').textContent = 'RAW = Σ(W × Q × X) / Σ(W × Q)\nW = ' + KEYS.map(k => METRICS[k].short + ' ' + pct(shares[k])).join(' · ');
   $('#scenario-date').value = state.date;
   for (const input of $$('#weight-fields [data-weight]')) {
     const value = state.weights[input.dataset.weight];
     input.value = value;
     if (document.activeElement !== input.nextElementSibling) input.nextElementSibling.value = value.toFixed(2);
   }
-  for (const [i, th] of $$('#metric-table th.group-core, #metric-table th.group-mult').slice(0, 8).entries()) {
-    th.title = METRICS[KEYS[i]].label + ' · ' + t('weights.weight', { w: state.weights[KEYS[i]].toFixed(2) });
+  for (const th of $$('.metric-head')) {
+    const k = th.dataset.th;
+    th.title = METRICS[k].label + ' · ' + t('weights.weight', {w:pct(shares[k])});
   }
   const table = state.view === 'table';
   $('#metric-table').hidden = !table;
@@ -5331,17 +5881,16 @@ function renderGuide() {
   const catalog = $('#bench-catalog');
   const expanded = new Set($$('details[open]', catalog).map((el) => el.id));
   if (!catalog.children.length) expanded.add('guide-fc');
-  const keys = ['fc', 'cb', 'tb', 'vcb100', 'fswe', 'vcb', 'pb', 'aa'];
   const index = lang === 'zh' ? 0 : 1;
-  catalog.innerHTML = BENCHMARK_GUIDE.map((b, i) => {
-    const key = keys[i];
+  catalog.innerHTML = BENCHMARK_GUIDE.map(b => {
+    const key = b.role.toLowerCase();
     const id = 'guide-' + key;
-    const role = i === 0 ? t('bench.parts') : key === 'aa' ? t('bench.reference') : (METRICS[key].kind === 'core' ? 'BASE' : 'MULT') + ' · ' + b.role;
+    const role = key === 'aa' ? t('bench.reference') : b.role + ' · ' + DEFAULT_WEIGHTS[key].toFixed(2) + '%';
     const link = (url, label) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
     return `<details class="bench-entry" id="${id}" ${expanded.has(id) ? 'open' : ''}><summary>
       <span><small>${b.role}</small><strong>${escapeHtml(b.name)}</strong></span></summary>
       <div class="bench-body"><p>${escapeHtml(b.method[index])}</p><dl>
-      ${[['bench.tasks', b.tasks[index]], ['bench.access', b.access[index]], ['bench.release', b.release], ['bench.upstream', b.upstream], ['bench.role', role]].map(([label, value]) => `<div><dt>${t(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
+      ${[['bench.tasks', b.tasks[index]], ['bench.access', b.access[index]], ['bench.release', b.release], ['bench.upstream', AS_OF], ['bench.role', role]].map(([label, value]) => `<div><dt>${t(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
       </dl><div class="bench-links">${link(b.url, t('bench.source'))}${b.url === b.source ? '' : link(b.source, t('bench.method'))}</div></div></details>`;
   }).join('');
 }
@@ -5424,13 +5973,12 @@ function updateDrawer(computed, opts = {}) {
   const panel = $('.drawer-panel');
   if (panel) panel.className = `drawer-panel lab-${row.model.labKey}`;
 
-  $('#drawer-sub').textContent = row.model.agent || row.model.lab;
+  $('#drawer-sub').textContent = row.model.agent ? 'SWE · ' + row.model.agent : row.model.lab;
   $('#drawer-title').innerHTML = logo(row.model) + escapeHtml(row.model.name);
   $('#drawer-score').textContent = fmt(row.display);
   $('#drawer-score-sub').textContent = t('drawer.scoreSub', {
     raw: fmt(row.raw),
-    base: fmt(row.base),
-    mult: row.mult.toFixed(2),
+    legacy: fmt(row.legacy),
     aa: row.model.aa === null ? t('status.na') : Number(row.model.aa).toFixed(1)
   });
 
@@ -5442,6 +5990,9 @@ function updateDrawer(computed, opts = {}) {
   updateDrawerNote(row);
 
   if (opts.fields !== false) renderDrawerFields(row);
+  else for (const input of $$('#drawer-fields [data-key]')) {
+    $('.field-hint', input.closest('.field')).textContent = t('drawer.hint.core', {w:pct(row.w[input.dataset.key])});
+  }
 }
 
 function percentInput(value) {
@@ -5463,11 +6014,7 @@ function renderDrawerFields(row) {
     else if (e.status === 'fitted') placeholder = `≈ ${(e.value * 100).toFixed(2)}`;
     else if (e.status === 'missing') placeholder = t('drawer.placeholder.zero');
 
-    const hint = key === 'cb'
-      ? t('weights.weight', { w: state.weights.cb.toFixed(2) })
-      : metric.kind === 'mult'
-        ? t('weights.weight', { w: state.weights[key].toFixed(2) })
-        : t('drawer.hint.core', { w: row.w[key].toFixed(2) });
+    const hint = t('drawer.hint.core', { w: pct(row.w[key]) });
 
     return `
       <label class="field${hasRaw ? '' : ' is-missing'}">
@@ -5555,28 +6102,27 @@ function handleDrawerReset(event) {
   if (input) input.focus({ preventScroll: true });
 }
 
-function updateDrawerBreakdown(row) {
-  const items = [
-    ['FC 2.0', row.contributions.fc, 'var(--accent)'],
-    ['CB 4.1', row.contributions.cb, 'var(--info)'],
-    ['SWE-A', row.contributions.swe, 'var(--good)'],
-    ['TB 4.1', row.contributions.tb, 'var(--warn)'],
-    ['VCB100', row.contributions.vcb100, 'var(--lab)'],
-    ['FSWE', row.contributions.fswe, 'var(--faint)']
-  ];
-  const max = Math.max(...items.map((i) => i[1]), .001);
+function sourceURL(model, k) {
+  if (model.custom) return '';
+  const ref = model.sources?.[k] ?? (k === 'swe' ? 'coding' : k);
+  return SOURCES[ref] || ref;
+}
 
+function updateDrawerBreakdown(row) {
+  const max = Math.max(...Object.values(row.contributions), .001);
+  const original = originalById.get(row.model.id);
+  const links = original ? [...KEYS, 'aa'].filter(k => k === 'aa' || original.metrics[k] != null)
+    .map(k => `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(sourceURL(original,k))}">${k === 'aa' ? 'AA' : METRICS[k].short} ↗</a>`).join('') : '';
   $('#drawer-breakdown').innerHTML = `
-    <h4>${t('drawer.breakdown')} / BASE = ${fmt(row.base)}</h4>
-    ${items.map(([label, value, color]) => `
-      <div class="break-row">
-        <span>${label}</span>
-        <div class="break-track"><i style="--w:${(value / max * 100).toFixed(1)}%;--c:${color}"></i></div>
-        <span>${fmt(value)}</span>
-      </div>`).join('')}
-    <div class="break-total"><span>MULT = ${multiplierText()}</span><b>${row.mult.toFixed(3)}×</b></div>
-    <div class="break-total"><span>RAW = BASE × MULT</span><b>${fmt(row.raw)}</b></div>
-    ${row.cbMissing ? `<div class="break-total"><span>${t('drawer.cbFallback')}</span><span>FC +${state.weights.cb / 2} / TB +${state.weights.cb / 4} / FSWE +${state.weights.cb / 4}</span></div>` : ''}
+    <h4>${t('drawer.breakdown')} / RAW = ${fmt(row.raw,4)}</h4>
+    ${KEYS.map(k => `<div class="break-row">
+      <span>${METRICS[k].short}</span>
+      <div class="break-track"><i style="--w:${row.contributions[k] / max * 100}%;--c:${tones[k]}"></i></div>
+      <span>${pct(row.w[k],1)}</span><span>${fmt(row.contributions[k],4)}</span>
+    </div>`).join('')}
+    <div class="break-total"><span>MIX v1 ${fmt(row.legacy)} → v2 ${fmt(row.display)}</span><b>${signed(row.shift)} pt</b></div>
+    ${row.cbMissing ? `<div class="break-total">${t('drawer.cbFallback')}</div>` : ''}
+    ${links ? `<div class="source-list"><b>${t('readings')}</b>${links}</div>` : ''}
   `;
 }
 
@@ -5716,6 +6262,7 @@ function setLang(next, persist = true) {
   if (persist) { try { localStorage.setItem('cmi-lang', lang); } catch (e) {} }
   applyStaticI18n();
   renderGuide();
+  renderSnapshot();
   applyTheme(state.theme, false);
   render({ animate: !persist });
 }
@@ -5895,9 +6442,10 @@ function exportCsv() {
   }
 
   const headers = [
-    'Rank', 'Model', 'Lab', 'MIX', 'AA_v5.0.2', 'AA_gap_pt', 'Raw', 'Base', 'Multiplier',
+    'Rank', 'Model', 'Lab', 'MIX', 'AA_v5.0.2', 'AA_gap_pt', 'Raw', 'MIX_v1', 'Delta_v1_pt',
     'Missing', 'FC2.0', 'CB4.1', 'SWE_Atlas', 'TB4.1', 'VCB100', 'FSWE2', 'VCB1.1.1', 'PB_Full', 'Fitted',
-    'Snapshot', 'Normalization', 'Imputation', ...KEYS.map((key) => 'Weight_' + key), 'Scenario_date', 'Manual_inputs', 'AA_agent', 'AA_variant', 'AA_scaled', 'Missing_keys'
+    'Snapshot', 'Normalization', 'Imputation', ...KEYS.map((key) => 'Weight_input_' + key), 'Scenario_date', 'Manual_inputs', 'SWE_agent', 'AA_variant', 'AA_scaled', 'Missing_keys',
+    'Release_date', 'Release_source', 'Formula', ...KEYS.map(k => 'Effective_weight_' + k), ...[...KEYS,'aa'].map(k => 'Source_' + k)
   ];
 
   const lines = rows.map((r, i) => {
@@ -5916,13 +6464,15 @@ function exportCsv() {
       r.model.aa === null ? '' : Number(r.model.aa).toFixed(4),
       r.gap === null ? '' : r.gap.toFixed(2),
       r.raw.toFixed(5),
-      r.base.toFixed(5),
-      r.mult.toFixed(4),
+      r.legacy?.toFixed(5) ?? '',
+      r.shift?.toFixed(2) ?? '',
       r.missingCount,
       ...vals,
       fitted, RELEASE_DATE, state.norm, state.impute, ...KEYS.map((key) => state.weights[key]), state.date,
       KEYS.filter((key) => r.model.edited[key]).map((key) => key + '=' + r.model.metrics[key]).join('|'),
-      r.model.agent || '', r.model.aaVariant || '', fmt(r.aaDisplay,5), r.missing.join('|')
+      r.model.agent || '', r.model.aaVariant || '', fmt(r.aaDisplay,5), r.missing.join('|'),
+      r.model.releaseDate || '', releaseURL(r.model), 'MIX v2', ...KEYS.map(k => r.w[k].toFixed(8)),
+      ...[...KEYS,'aa'].map(k => k === 'aa' || r.eff[k]?.status === 'observed' ? sourceURL(r.model,k) : '')
     ].map(csvEscape).join(',');
   });
 
@@ -5940,10 +6490,10 @@ function exportCsv() {
 }
 
 function copyCitation() {
-  const custom = KEYS.some((key) => state.weights[key] !== DEFAULT_WEIGHTS[key]);
+  const custom = isCustom();
   const weights = custom ? ' Custom weights: ' + KEYS.map((key) => key + '=' + state.weights[key]).join(', ') + '.' : '';
   const date = state.date ? ' Scenario date: ' + state.date + '.' : '';
-  const text = `2youg1. (2026). Coding Model Mixture Index v1.0 [Data visualization]. https://github.com/2youg1/21BenchMixIndex. Snapshot: ${RELEASE_DATE}.${weights}${date} License: CC BY-NC-SA 4.0.`;
+  const text = `2youg1. (2026). Coding Model Mixture Index v2 [Data visualization]. https://github.com/2youg1/21BenchMixIndex. Snapshot: ${RELEASE_DATE}.${weights}${date} License: CC BY-NC-SA 4.0.`;
   copyText(text).then(() => showToast(t('toast.citation.ok'))).catch(() => showToast(t('toast.citation.fail')));
 }
 
@@ -5990,6 +6540,7 @@ function addModelFromForm(event) {
     short: name,
     lab,
     labKey,
+    releaseDate: fd.get('releaseDate') || null,
     aa: aaValue,
     aaVariant: aaValue === null ? null : 'User',
     note: t('custom.note'),
@@ -6052,8 +6603,7 @@ function showTooltip(id, event) {
         aa: r.model.aa === null ? t('status.na') : Number(r.model.aa).toFixed(1),
         anchor: r.aaDisplay === null ? '—' : fmt(r.aaDisplay),
         gap: r.gap === null ? '—' : signed(r.gap),
-        base: fmt(r.base),
-        mult: r.mult.toFixed(3),
+        legacy: fmt(r.legacy), shift:signed(r.shift),
         raw: fmt(r.raw)
       })}
     </div>`;
@@ -6092,10 +6642,11 @@ function resetAll() {
   state.weights = { ...DEFAULT_WEIGHTS };
   state.date = '';
   state.distBin = null;
+  timeline.reset();
   state.distScope = 'all';
   state.distValue = 'mix';
   state.pair = [];
-  state.showAA = true;
+  state.reference = 'aa';
   state.query = '';
   state.lab = '';
   saveWorkspace();
@@ -6129,15 +6680,15 @@ function armReset(button) {
 /* Scenarios and interactions */
 const PRESETS = {
   original: DEFAULT_WEIGHTS,
-  repo: {fc:.45, cb:.2, swe:.2, tb:.05, vcb100:.05, fswe:.05, vcb:.05, pb:.6},
-  web: {fc:.18, cb:.24, swe:.08, tb:.08, vcb100:.34, fswe:.08, vcb:.35, pb:.4},
-  terminal: {fc:.21, cb:.1, swe:.09, tb:.45, vcb100:.05, fswe:.1, vcb:.05, pb:1}
+  repo: {fc:38, cb:25, swe:12, tb:7, vcb100:5, fswe:6, vcb:3, pb:4},
+  web: {fc:15, cb:25, swe:5, tb:6, vcb100:24, fswe:3, vcb:20, pb:2},
+  terminal: {fc:21, cb:14, swe:5, tb:40, vcb100:3, fswe:8, vcb:2, pb:7}
 };
 let weightBackup;
 
 function syncInterface() {
   updateRanges();
-  const custom = KEYS.some(k => DEFAULT_WEIGHTS[k] !== state.weights[k]);
+  const custom = isCustom();
   const nonDefault = custom || state.norm !== 'fable' || state.impute !== 'recommended';
   const bar = $('#scenario-bar');
   bar.hidden = !nonDefault;
@@ -6151,7 +6702,7 @@ function syncInterface() {
   });
   if (!$('#weight-settings').open) return;
   const original = new Map(computeAll(DEFAULT_WEIGHTS).rows.map(r => [r.model.id, r.display]));
-  const impact = getVisible(lastComputed).map(r => {
+  const impact = getVisible(computeAll()).map(r => {
     const start = original.get(r.model.id);
     return { model:r.model, start, end:r.display, delta:100 * (r.display - start) };
   }).sort((a,b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0,3);
@@ -6192,10 +6743,8 @@ function bindInterface() {
     d.addEventListener('cancel', () => { d.returnValue = 'cancel'; });
   });
   weights.addEventListener('close', () => {
-    if (weights.returnValue !== 'ok') {
-      Object.assign(state, weightBackup);
-      render();
-    }
+    if (weights.returnValue !== 'ok') Object.assign(state, weightBackup);
+    render();
     if (weights.returnValue === 'ok') terrain.ripple();
     saveWorkspace();
     weights.returnValue = '';
@@ -6204,13 +6753,15 @@ function bindInterface() {
     const key = e.target.closest('[data-preset]')?.dataset.preset;
     if (!key) return;
     state.weights = {...PRESETS[key]};
-    render();
+    previewWeights();
   });
-  $('#aa-legend').addEventListener('click', () => {
-    state.showAA = !state.showAA;
-    if (!state.showAA && ['aa','gap','gapAbs'].includes(state.sort)) state.sort = 'score';
-    render({animate:false});
-  });
+  for (const [selector, name] of [['#aa-legend','aa'], ['#old-legend','legacy']]) {
+    $(selector).addEventListener('click', () => {
+      state.reference = state.reference === name ? '' : name;
+      if (['aa','gap','gapAbs','legacy','shift'].includes(state.sort)) state.sort = 'score';
+      render({animate:false});
+    });
+  }
   $('.chart-scale').addEventListener('click', e => {
     const button = e.target.closest('[data-sort]');
     if (!button) return;
@@ -6220,6 +6771,11 @@ function bindInterface() {
   document.addEventListener('click', e => {
     const inspect = e.target.closest('[data-inspect]');
     if (inspect) openDrawer(inspect.dataset.inspect);
+    if (e.target.closest('[data-expand]')) {
+      state.filter = 'all';
+      render();
+      $('#model-search').focus();
+    }
     if (e.target.closest('[data-clear]')) {
       state.filter = 'all';
       state.query = state.lab = '';
@@ -6501,15 +7057,12 @@ function bindEvents() {
     const button = e.target.closest('[data-view]');
     if (!button) return;
     state.view = button.dataset.view;
-    const visible = getVisible(lastComputed);
-    syncWorkspaceControls(visible.length);
-    renderBoardView(visible, { animate: false });
-    syncInterface();
+    render({animate:false});
   });
   $('#weight-fields').addEventListener('input', (e) => {
     if (!e.target.matches('[data-weight]')) return;
     state.weights[e.target.dataset.weight] = e.target.valueAsNumber;
-    render({ animate: false });
+    previewWeights();
   });
   $('#weight-fields').addEventListener('change', (e) => {
     const input = e.target;
@@ -6517,7 +7070,7 @@ function bindEvents() {
     if (key) {
       if (input.value !== '' && input.validity.valid) state.weights[key] = input.valueAsNumber;
       input.value = state.weights[key].toFixed(2);
-      render({ animate: false });
+      previewWeights();
     }
   });
   $('#scenario-date').addEventListener('change', (e) => {
@@ -6525,7 +7078,7 @@ function bindEvents() {
   });
   $('#weight-default').addEventListener('click', () => {
     state.weights = { ...DEFAULT_WEIGHTS };
-    render();
+    previewWeights();
 
   });
   $('#metric-table thead').addEventListener('click', (e) => {
@@ -6590,13 +7143,16 @@ function bindEvents() {
   // Sort
   $('#sort-select').addEventListener('change', (e) => {
     state.sort = e.target.value;
-    if (['aa','gap','gapAbs'].includes(state.sort)) state.showAA = true;
+    if (['aa','gap','gapAbs'].includes(state.sort)) state.reference = 'aa';
+    if (['legacy','shift'].includes(state.sort)) state.reference = 'legacy';
     render();
   });
   document.querySelector('thead').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-sort]');
     if (!b) return;
     state.sort = b.dataset.sort;
+    if (['legacy','shift'].includes(state.sort)) state.reference = 'legacy';
+    if (state.sort === 'gap') state.reference = 'aa';
     render();
   });
 
@@ -6751,7 +7307,7 @@ function init() {
   } catch (e) {}
 
   state = {
-    query: '', lab: '', date: '', showAA: true, view: 'chart', pair: [], distScope: 'all', distValue: 'mix', distBin: null, weights: { ...DEFAULT_WEIGHTS },
+    query: '', lab: '', date: '', reference: 'aa', view: 'chart', pair: [], distScope: 'all', distValue: 'mix', distBin: null, weights: { ...DEFAULT_WEIGHTS },
     filter: 'strict',
     norm: 'fable',
     impute: 'recommended',
@@ -6766,6 +7322,7 @@ function init() {
 
   restoreWorkspace();
   buildControls();
+  bindLens();
   applyTheme(state.theme, false);
   applyFont(storedFont, false);
   applyFontSize(storedSize, false);

@@ -1,0 +1,50 @@
+{
+  "fc": {
+    "label": "FC 2.0", "short": "FC", "base": 27, "private": true,
+    "updates": ["2026-10", "2026-11"],
+    "source": "https://artificialanalysis.ai/methodology/coding-agents-benchmarking",
+    "note": ["AA 在 10 月引入 100 道 FrontierCode 任务，11 月改为 132 道未公开任务。", "AA adopted 100 FrontierCode tasks in October and moved to 132 unreleased tasks in November."]
+  },
+  "cb": {
+    "label": "CB 4.1", "short": "CB", "base": 24, "private": true,
+    "updates": ["2026-03", "2026-05", "2026-07", "2026-09", "2026-11"],
+    "source": "https://cursor.com/cursorbench",
+    "note": ["只计变更日志中标注 Tasks 的五次更新。4.1 修改了指令遵循题，调价不计。", "Five Tasks entries in Cursor’s changelog. Version 4.1 revised instruction-following problems. Pricing changes are excluded."]
+  },
+  "swe": {
+    "label": "SWE-Atlas", "short": "SWE", "base": 9, "private": false,
+    "updates": ["2026-05"],
+    "source": "https://artificialanalysis.ai/methodology/coding-agents-benchmarking",
+    "note": ["AA 5 月引入该题库。后续对 124 道题的判分细则和裁判调整不计。", "First included in May. Changes to the judge and rubrics for the 124 public questions are excluded."]
+  },
+  "tb": {
+    "label": "TB 4.1", "short": "TB", "base": 11, "private": false,
+    "updates": ["2026-05", "2026-08", "2026-09"],
+    "source": "https://artificialanalysis.ai/methodology/coding-agents-benchmarking",
+    "note": ["按 AA 采用月份计入 2.0、2.1 全集和 4.0。4.1 沿用 66 道题，仅改验证器。", "AA adopted 2.0, the full 2.1 set and 4.0. Version 4.1 kept all 66 tasks and revised only verifiers."]
+  },
+  "vcb100": {
+    "label": "VCB 1-100", "short": "VCB100", "base": 9, "private": true,
+    "updates": ["2026-09", "2026-11"],
+    "source": "https://www.vals.ai/benchmarks/vcb-1-100-v1-1",
+    "note": ["9 月发布 v1，11 月 v1.1 改写多轮需求，消除歧义。", "The September launch was followed by revised user requests in November’s v1.1."]
+  },
+  "fswe": {
+    "label": "FSWE 2", "short": "FSWE", "base": 6, "private": false,
+    "updates": ["2026-04", "2026-09"],
+    "source": "https://www.frontierswe.com/blog",
+    "note": ["4 月首发，9 月 v2 新增 21 道题。后续新增模型不计。", "Launched in April. Version 2 added 21 tasks in September. Later model listings are excluded."]
+  },
+  "vcb": {
+    "label": "VCB 1.1.1", "short": "VCB", "base": 8, "private": true,
+    "updates": ["2026-02"],
+    "source": "https://www.vals.ai/benchmarks/vibe-code-v1-1-1",
+    "note": ["2 月 v1.1 修订应用规格。11 月 v1.1.1 对旧应用重新判分，沿用原题。", "February’s v1.1 revised specifications. November’s v1.1.1 regraded existing apps on the same tasks."]
+  },
+  "pb": {
+    "label": "PB Full", "short": "PB", "base": 6, "private": false,
+    "updates": ["2026-05"],
+    "source": "https://programbench.com/",
+    "note": ["5 月发布 200 道程序重建任务。题目公开，运行时隐藏测试不等于题库私有。", "The 200 reconstruction tasks are public. Tests hidden from the agent do not make the task bank private."]
+  }
+}
