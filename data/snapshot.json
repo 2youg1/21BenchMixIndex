@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-16",
+  "asOf": "2026-12-18",
   "rows": {
     "claude-fable-5-2": {
       "aa": 62.217,
@@ -426,8 +426,8 @@
         "pb": null
       },
       "sources": {
-        "fc": "fc",
-        "tb": "tb",
+        "fc": "aa",
+        "tb": "aa",
         "aa": "aa"
       },
       "suggest": {

@@ -13,7 +13,7 @@ Download [21BenchMixIndex.html](21BenchMixIndex.html) and open it in a browser. 
 For GitHub Pages hosted from the repository root, [index.html](index.html) points to the current snapshot. The date marks the snapshot build. The [daily workflow](.github/workflows/refresh.yml) checks approved releases at 21:23 UTC and rebuilds the HTML and both boards on a change or a new month. Maintainers verify new releases, effort levels and task revisions. Downloaded copies remain fixed.
 
 <!-- BEGIN BOARD -->
-## Main board · 2026-12-16
+## Main board · 2026-12-18
 
 **31 models · 181 observations**. These 19 models have at least 6 measured inputs. Select **All models** for the full pool.
 
