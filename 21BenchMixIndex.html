@@ -2419,7 +2419,7 @@ const INITIAL_MODELS = [
   {"id":"gpt-6-luna","name":"GPT-6 Luna","short":"GPT-6 Luna","lab":"OpenAI","labKey":"openai","aaVariant":"GPT-6 Luna (max)","agent":"Codex - GPT-6 Luna (max)","releaseDate":"2026-09-22","aa":27.855,"metrics":{"fc":0.2517,"cb":0.328,"swe":0.3844,"tb":0.1263,"vcb100":null,"fswe":null,"vcb":0.6531,"pb":0.005},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.2615,"floor":0.1983,"src":"DeepSeek V4.1 Flash 1017 实测 26.15%（邻近档）"},"fswe":{"rec":0.322,"floor":0.041,"src":"GPT-5.6 Sol 实测 32.20%（同族）"}}},
   {"id":"grok-4-7","name":"Grok 4.7","short":"Grok 4.7","lab":"SpaceXAI","labKey":"spacexai","aaVariant":"Grok 4.7 (xhigh)","agent":"Grok Build - Grok 4.7 (xhigh)","releaseDate":"2026-09-21","aa":35.366,"metrics":{"fc":0.2888,"cb":0.486,"swe":0.629,"tb":0.2424,"vcb100":0.2635,"fswe":0.295,"vcb":0.6907,"pb":0.005},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{}},
   {"id":"glm-5-3","name":"GLM-5.3","short":"GLM-5.3","lab":"Z.ai","labKey":"zai","aaVariant":"GLM-5.3 (max)","agent":"OpenCode - GLM-5.3 (max)","releaseDate":"2026-08-18","aa":31.552,"metrics":{"fc":0.2159,"cb":null,"swe":0.586,"tb":0.4091,"vcb100":0.2975,"fswe":0.302,"vcb":0.6627,"pb":0.015},"sources":{"fc":"https://artificialanalysis.ai/models/glm-5-3","tb":"https://artificialanalysis.ai/models/glm-5-3","aa":"https://artificialanalysis.ai/models/glm-5-3"},"suggest":{}},
-  {"id":"kimi-k3-1-pro","name":"Kimi K3.1 Pro","short":"Kimi K3.1","lab":"Kimi","labKey":"kimi","aaVariant":"Kimi K3.1 Pro","agent":"Kimi Code CLI - Kimi K3.1 Pro","releaseDate":"2026-10-23","aa":46.554,"metrics":{"fc":0.2545,"cb":null,"swe":0.5672,"tb":0.6818,"vcb100":null,"fswe":null,"vcb":0.7146,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.2975,"floor":0.1983,"src":"GLM 5.3 实测 29.75%（邻近档）"},"fswe":{"rec":0.259,"floor":0.041,"src":"Kimi K3 实测 25.90%（同族）"},"pb":{"rec":0.02,"floor":0,"src":"Kimi K3 实测 2.00%（同族）"}}},
+  {"id":"kimi-k3-1-pro","name":"Kimi K3.1 Pro","short":"Kimi K3.1","lab":"Kimi","labKey":"kimi","aaVariant":"Kimi K3.1 Pro (max)","agent":"Kimi Code CLI - Kimi K3.1 Pro (max)","releaseDate":"2026-10-23","aa":46.554,"metrics":{"fc":0.2545,"cb":null,"swe":0.5672,"tb":0.6818,"vcb100":null,"fswe":null,"vcb":0.7146,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.2975,"floor":0.1983,"src":"GLM 5.3 实测 29.75%（邻近档）"},"fswe":{"rec":0.259,"floor":0.041,"src":"Kimi K3 实测 25.90%（同族）"},"pb":{"rec":0.02,"floor":0,"src":"Kimi K3 实测 2.00%（同族）"}}},
   {"id":"mistral-large-4","name":"Mistral Large 4","short":"Mistral L4","lab":"Mistral","labKey":"mistral","aaVariant":"Mistral Large 4 (high)","agent":"Mistral Vibe - Mistral Large 4 (high)","releaseDate":"2026-10-29","aa":26.125,"metrics":{"fc":0.1496,"cb":null,"swe":0.5887,"tb":0.2475,"vcb100":null,"fswe":null,"vcb":0.6374,"pb":null},"sources":{"fc":"aa","tb":"aa","aa":"aa"},"suggest":{"vcb100":{"rec":0.2635,"floor":0.1983,"src":"Grok 4.7 实测 26.35%（邻近档）"},"fswe":{"rec":0.178,"floor":0.041,"src":"Qwen3.8-Max-0902 实测 17.80%（邻近档）"},"pb":{"rec":0,"floor":0,"src":"地底分 0.00%"}}},
   {"id":"muse-wonder-full","name":"Muse Wonder Full","short":"Muse Wonder Full","lab":"Meta","labKey":"meta","aaVariant":"Muse Wonder Full (max)","agent":"Muse Code - Muse Wonder Full (max)","releaseDate":"2026-10-12","aa":49.926,"metrics":{"fc":0.3776,"cb":null,"swe":0.6882,"tb":0.5556,"vcb100":null,"fswe":null,"vcb":0.6864,"pb":0.005},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.4094,"floor":0.1983,"src":"GPT-6.2 Sol 实测 40.94%（邻近档）"},"fswe":{"rec":0.402,"floor":0.041,"src":"Muse Wonder 实测 40.20%（同族）"}}},
   {"id":"muse-wonder","name":"Muse Wonder","short":"Muse Wonder","lab":"Meta","labKey":"meta","aaVariant":"Muse Wonder (max)","agent":"Muse Code - Muse Wonder (max)","releaseDate":"2026-10-12","aa":43.726,"metrics":{"fc":0.2788,"cb":null,"swe":0.6156,"tb":0.5354,"vcb100":null,"fswe":0.402,"vcb":0.6709,"pb":null},"sources":{"fc":"fc","tb":"tb","aa":"aa"},"suggest":{"vcb100":{"rec":0.3095,"floor":0.1983,"src":"Claude Opus 5.5 实测 30.95%（邻近档）"},"pb":{"rec":0.005,"floor":0,"src":"Wonder Full 实测 0.50%（同族）"}}},
@@ -2439,6 +2439,7 @@ const INITIAL_MODELS = [
 const METRICS = {"fc":{"label":"FC 2.0","short":"FC","base":27,"private":true,"updates":["2026-10","2026-11"],"source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking","note":["AA 在 10 月引入 100 道 FrontierCode 任务，11 月改为 132 道未公开任务。","AA adopted 100 FrontierCode tasks in October and moved to 132 unreleased tasks in November."]},"cb":{"label":"CB 4.1","short":"CB","base":24,"private":true,"updates":["2026-03","2026-05","2026-07","2026-09","2026-11"],"source":"https://cursor.com/cursorbench","note":["只计变更日志中标注 Tasks 的五次更新。4.1 修改了指令遵循题，调价不计。","Five Tasks entries in Cursor’s changelog. Version 4.1 revised instruction-following problems. Pricing changes are excluded."]},"swe":{"label":"SWE-Atlas","short":"SWE","base":9,"private":false,"updates":["2026-05"],"source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking","note":["AA 5 月引入该题库。后续对 124 道题的判分细则和裁判调整不计。","First included in May. Changes to the judge and rubrics for the 124 public questions are excluded."]},"tb":{"label":"TB 4.1","short":"TB","base":11,"private":false,"updates":["2026-05","2026-08","2026-09"],"source":"https://artificialanalysis.ai/methodology/coding-agents-benchmarking","note":["按 AA 采用月份计入 2.0、2.1 全集和 4.0。4.1 沿用 66 道题，仅改验证器。","AA adopted 2.0, the full 2.1 set and 4.0. Version 4.1 kept all 66 tasks and revised only verifiers."]},"vcb100":{"label":"VCB 1-100","short":"VCB100","base":9,"private":true,"updates":["2026-09","2026-11"],"source":"https://www.vals.ai/benchmarks/vcb-1-100-v1-1","note":["9 月发布 v1，11 月 v1.1 改写多轮需求，消除歧义。","The September launch was followed by revised user requests in November’s v1.1."]},"fswe":{"label":"FSWE 2","short":"FSWE","base":6,"private":false,"updates":["2026-04","2026-09"],"source":"https://www.frontierswe.com/blog","note":["4 月首发，9 月 v2 新增 21 道题。后续新增模型不计。","Launched in April. Version 2 added 21 tasks in September. Later model listings are excluded."]},"vcb":{"label":"VCB 1.1.1","short":"VCB","base":8,"private":true,"updates":["2026-02"],"source":"https://www.vals.ai/benchmarks/vibe-code-v1-1-1","note":["2 月 v1.1 修订应用规格。11 月 v1.1.1 对旧应用重新判分，沿用原题。","February’s v1.1 revised specifications. November’s v1.1.1 regraded existing apps on the same tasks."]},"pb":{"label":"PB Full","short":"PB","base":6,"private":false,"updates":["2026-05"],"source":"https://programbench.com/","note":["5 月发布 200 道程序重建任务。题目公开，运行时隐藏测试不等于题库私有。","The 200 reconstruction tasks are public. Tests hidden from the agent do not make the task bank private."]}};
 const SOURCES = {"fc":"https://artificialanalysis.ai/evaluations/frontiercode-2-0","tb":"https://artificialanalysis.ai/evaluations/terminalbench-4-1","aa":"https://artificialanalysis.ai/leaderboards/models","coding":"https://artificialanalysis.ai/agents/coding-agents","cb":"https://cursor.com/cursorbench","vcb100":"https://www.vals.ai/benchmarks/vcb-1-100-v1-1","fswe":"https://www.frontierswe.com/","vcb":"https://www.vals.ai/benchmarks/vibe-code-v1-1-1","pb":"https://www.vals.ai/benchmarks/programbench"};
 const AS_OF = "2026-12-18";
+const AA_REFERENCE = {"version":"5.0.2","asOf":"2026-12-18","snapshotUrl":"https://github.com/2youg1/21BenchMixIndex/blob/ac4f9d320cce9375b71a69213b78f36a65cb6513/data/snapshot.json"};
 // Shared by the offline page and the Markdown publisher. Inputs are fractions, AA is out of 100.
 const KEYS = ['fc', 'cb', 'swe', 'tb', 'vcb100', 'fswe', 'vcb', 'pb'];
 const ANCHOR = 'claude-fable-5-2';
@@ -2643,7 +2644,7 @@ const I18N = {
     "impact": "相对 MIX v2 默认权重的变化",
     "sources": "查看评测来源",
     "release.pending": "选择 MIX v1 可用相同数据对照上版公式，查看权重变化对各模型的影响。",
-    "release.aa": "FC 和 TB 改用 AA 单项口径。AA 综合分只作对照。模型详情提供实测来源链接。",
+    "release.aa": "FC 和 TB 改用 AA 单项口径。AA 综合分保留 2026-12-18 的 v5.0.2 历史对照，不随 MIX 刷新。模型详情提供实测和历史来源链接。",
     "release.data": "MIX v2 按任务重要性、题库公开程度和换题记录计算权重。展开主表的「权重依据」查看各项系数。",
     "release.models": "本期 {models} 个模型，{measured} 项实测，{main} 个模型达到主表门槛。",
     "apply": "保存权重",
@@ -2658,8 +2659,8 @@ const I18N = {
     "coverage": "数据覆盖",
     "changes": "本期更新",
     "aaToggle": "显示或隐藏 AA 对照",
-    "aaScale": "AA Intelligence 同尺度得分",
-    "aaLabel": "AA 对照",
+    "aaScale": "AA Intelligence 同尺度历史得分",
+    "aaLabel": "AA 历史对照",
     "mixLabel": "MIX v2",
     "metrics": "项基准",
     "models": "个模型",
@@ -2868,10 +2869,10 @@ const I18N = {
     "method.impute.p2": "<b>拟合值</b>　PB、VCB100 和 FSWE 优先参考同系列或相邻档模型。推荐值与保守下限均按半权计入，Q 为 0.5。",
     "method.impute.p3": "<b>按 0 计</b>　除 CB 外，留空且无拟合或选择按零计时，保留该项权重，读数取 0。分母为 0 时原始分记 0。",
     "method.note": "<b>状态标记</b>　≈ 为拟合，回退表示 CB 权重已转移，— 为缺测并按零计。实测和手动输入都计入覆盖率。",
-    "method.aa.p1": "AA Intelligence Index v5.0.2 衡量通用智能，满分 100。它只作对照，不参与 MIX 计算。",
+    "method.aa.p1": "AA Intelligence Index v5.0.2 衡量通用智能，满分 100。保留 2026-12-18 历史值，不参与 MIX 计算。",
     "method.aa.p2": "选 <b>Fable = 1</b> 时，MIX 和 AA 分别除以 Fable 5.2 的对应分数。选 <b>最高 = 1</b> 时，分别除以候选池中各自的最高分。选 <b>原始分</b> 时，AA 除以 100。",
-    "method.aa.p3": "Δ AA = (MIX − 同尺度 AA) × 100。正值表示该模型相对锚点的编码表现高于其通用智能表现。差值按未舍入的分数计算。",
-    "method.caveat.p1": "<b>来源</b>　FC 和 TB 优先采用 AA 单项页，同一档位缺失时核对 AA 榜单或模型页。SWE 使用 AA 编码榜分项。CB 取最高公布成绩。不同框架、推理档位与预算会影响比较。",
+    "method.aa.p3": "Δ AA = (MIX − 同尺度历史 AA) × 100。正值表示当前编码分相对锚点超过历史通用智能分，不能视作同日能力差。差值按未舍入的分数计算。",
+    "method.caveat.p1": "<b>来源</b>　FC 和 TB 优先采用 AA 单项页，同一档位缺失时核对 AA 榜单或模型页。SWE 使用 AA 编码榜分项。CB 取最高公布成绩。不同框架、推理档位与预算会影响比较。AA v5.1.1 更新 TB 4.1 harness；并非已确认所有型号均重跑。",
     'method.caveat.p2': '<b>单点分数：</b>公开榜大多只给均值，没有置信区间。一次 0.5 分的差距，可能落在噪声里。',
     'method.caveat.p3': '<b>拟合不确定性：</b>琥珀色数字是估计值，不是实测值。把关键决策压在拟合值上之前，先用你自己的任务做小样本对照。',
     'cost.title': '成本参考模型',
@@ -3011,7 +3012,7 @@ const I18N = {
     "impact": "Largest changes vs. MIX v2 defaults",
     "sources": "See sources",
     "release.pending": "Select MIX v1 to compare both formulas on the same readings.",
-    "release.aa": "FC and TB use AA’s standalone evaluations. AA Intelligence is a separate reference. The model drawer links to each source.",
+    "release.aa": "FC and TB use AA’s standalone evaluations. AA Intelligence v5.0.2 is the historical 2026-12-18 reference, not refreshed with MIX. The model drawer links to the observations and archive.",
     "release.data": "MIX v2 combines task priorities, access to the test set and task revision history. Open Weight details on the board to inspect each factor.",
     "release.models": "{models} models, {measured} measurements and {main} models on the default board.",
     "apply": "Save weights",
@@ -3026,8 +3027,8 @@ const I18N = {
     "coverage": "Coverage",
     "changes": "Snapshot notes",
     "aaToggle": "Show or hide AA reference",
-    "aaScale": "Scaled AA Intelligence",
-    "aaLabel": "AA reference",
+    "aaScale": "Scaled historical AA Intelligence",
+    "aaLabel": "Historical AA",
     "mixLabel": "MIX v2",
     "metrics": "metrics",
     "models": "models",
@@ -3236,9 +3237,9 @@ const I18N = {
     "method.impute.p2": "<b>Estimates</b>　PB, VCB100 and FSWE borrow from related models or peers. Both recommended estimates and floors get half weight, Q = 0.5.",
     "method.impute.p3": "<b>Zero policy</b>　Apart from CB, blanks without an estimate and gaps in zero mode keep their weight and score zero. A zero denominator gives a raw score of zero.",
     "method.note": "<b>Reading the cells</b>　≈ indicates an estimate, fallback redistributes CB and — counts as zero. Coverage includes measurements and manual entries.",
-    "method.aa.p1": "AA Intelligence Index v5.0.2 measures general intelligence on a 100-point scale. It serves only as a reference.",
+    "method.aa.p1": "AA Intelligence Index v5.0.2 measures general intelligence on a 100-point scale. The 2026-12-18 readings are retained solely as a historical reference.",
     "method.aa.p2": "With <b>Fable = 1</b>, divide MIX and AA by their respective Fable 5.2 values. <b>Max = 1</b> divides each by its own maximum across the entire pool. <b>Raw</b> divides AA by 100.",
-    "method.aa.p3": "Δ AA = (MIX − scaled AA) × 100. A positive gap means coding performance is stronger relative to the anchor. Gaps use unrounded scores.",
+    "method.aa.p3": "Δ AA = (MIX − scaled historical AA) × 100. A positive gap is relative to the historical reference, not a same-date capability difference. Gaps use unrounded scores.",
     "method.caveat.p1": "<b>Sources</b>　FC and TB prioritize standalone AA evaluations, then matching versions and efforts on the AA leaderboard or model pages. SWE uses AA Coding Agent. CB takes the highest published score. Harnesses, effort and budgets vary.",
     'method.caveat.p2': '<b>Point scores:</b> public leaderboards mostly publish means without confidence intervals. A 0.5-point gap can be noise.',
     'method.caveat.p3': '<b>Fitting uncertainty:</b> amber numbers are estimates, not measurements. Before betting a key decision on a fitted value, run a small-sample check on your own tasks.',
@@ -5890,7 +5891,7 @@ function renderGuide() {
     return `<details class="bench-entry" id="${id}" ${expanded.has(id) ? 'open' : ''}><summary>
       <span><small>${b.role}</small><strong>${escapeHtml(b.name)}</strong></span></summary>
       <div class="bench-body"><p>${escapeHtml(b.method[index])}</p><dl>
-      ${[['bench.tasks', b.tasks[index]], ['bench.access', b.access[index]], ['bench.release', b.release], ['bench.upstream', AS_OF], ['bench.role', role]].map(([label, value]) => `<div><dt>${t(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
+      ${[['bench.tasks', b.tasks[index]], ['bench.access', b.access[index]], ['bench.release', b.release], ['bench.upstream', key === 'aa' ? AA_REFERENCE.asOf : AS_OF], ['bench.role', role]].map(([label, value]) => `<div><dt>${t(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}
       </dl><div class="bench-links">${link(b.url, t('bench.source'))}${b.url === b.source ? '' : link(b.source, t('bench.method'))}</div></div></details>`;
   }).join('');
 }
@@ -6104,6 +6105,7 @@ function handleDrawerReset(event) {
 
 function sourceURL(model, k) {
   if (model.custom) return '';
+  if (k === 'aa') return AA_REFERENCE.snapshotUrl;
   const ref = model.sources?.[k] ?? (k === 'swe' ? 'coding' : k);
   return SOURCES[ref] || ref;
 }
@@ -6112,7 +6114,7 @@ function updateDrawerBreakdown(row) {
   const max = Math.max(...Object.values(row.contributions), .001);
   const original = originalById.get(row.model.id);
   const links = original ? [...KEYS, 'aa'].filter(k => k === 'aa' || original.metrics[k] != null)
-    .map(k => `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(sourceURL(original,k))}">${k === 'aa' ? 'AA' : METRICS[k].short} ↗</a>`).join('') : '';
+    .map(k => `<a target="_blank" rel="noopener noreferrer" href="${escapeHtml(sourceURL(original,k))}">${k === 'aa' ? 'AA ' + AA_REFERENCE.asOf : METRICS[k].short} ↗</a>`).join('') : '';
   $('#drawer-breakdown').innerHTML = `
     <h4>${t('drawer.breakdown')} / RAW = ${fmt(row.raw,4)}</h4>
     ${KEYS.map(k => `<div class="break-row">
@@ -6138,7 +6140,7 @@ function updateDrawerNote(row) {
     <b>${t('drawer.note.aa')}</b>${aaText}<br>
     <b>${t('drawer.note.missing')}</b>${row.missingCount}/8 · ${row.cbMissing ? t('drawer.note.cbFallback') : t('drawer.note.cbOk')}<br>
     <b>${t('drawer.note.fitted')}</b>${fits.length ? escapeHtml(fits.join(' / ')) : t('drawer.note.fitted.none')}<br>
-    ${row.model.aaVariant ? 'AA · ' + escapeHtml(row.model.aaVariant) + '<br>' : ''}
+    ${row.model.aaVariant ? 'AA · ' + escapeHtml(row.model.aaVariant) + ' · ' + AA_REFERENCE.asOf + '<br>' : ''}
     ${state.impute === 'recommended' ? KEYS.filter(k => row.eff[k].status === 'fitted').map(k => METRICS[k].short + ' ← ' + escapeHtml(fitSrcText(row.model.suggest[k].src)) + '<br>').join('') : ''}
     <b>${t('drawer.note.tip')}</b>${t('drawer.note.tipText')}
   `;
@@ -6444,7 +6446,7 @@ function exportCsv() {
   const headers = [
     'Rank', 'Model', 'Lab', 'MIX', 'AA_v5.0.2', 'AA_gap_pt', 'Raw', 'MIX_v1', 'Delta_v1_pt',
     'Missing', 'FC2.0', 'CB4.1', 'SWE_Atlas', 'TB4.1', 'VCB100', 'FSWE2', 'VCB1.1.1', 'PB_Full', 'Fitted',
-    'Snapshot', 'Normalization', 'Imputation', ...KEYS.map((key) => 'Weight_input_' + key), 'Scenario_date', 'Manual_inputs', 'SWE_agent', 'AA_variant', 'AA_scaled', 'Missing_keys',
+    'Snapshot', 'Normalization', 'Imputation', ...KEYS.map((key) => 'Weight_input_' + key), 'Scenario_date', 'Manual_inputs', 'SWE_agent', 'AA_variant', 'AA_scaled', 'Missing_keys', 'AA_reference_date',
     'Release_date', 'Release_source', 'Formula', ...KEYS.map(k => 'Effective_weight_' + k), ...[...KEYS,'aa'].map(k => 'Source_' + k)
   ];
 
@@ -6470,7 +6472,7 @@ function exportCsv() {
       ...vals,
       fitted, RELEASE_DATE, state.norm, state.impute, ...KEYS.map((key) => state.weights[key]), state.date,
       KEYS.filter((key) => r.model.edited[key]).map((key) => key + '=' + r.model.metrics[key]).join('|'),
-      r.model.agent || '', r.model.aaVariant || '', fmt(r.aaDisplay,5), r.missing.join('|'),
+      r.model.agent || '', r.model.aaVariant || '', fmt(r.aaDisplay,5), r.missing.join('|'), r.model.custom ? '' : AA_REFERENCE.asOf,
       r.model.releaseDate || '', releaseURL(r.model), 'MIX v2', ...KEYS.map(k => r.w[k].toFixed(8)),
       ...[...KEYS,'aa'].map(k => k === 'aa' || r.eff[k]?.status === 'observed' ? sourceURL(r.model,k) : '')
     ].map(csvEscape).join(',');

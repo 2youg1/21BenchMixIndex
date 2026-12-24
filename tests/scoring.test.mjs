@@ -79,3 +79,9 @@ test('date, source and score validation rejects incomplete snapshots', () => {
 test('single-file engine and both main tables are up to date', async () => {
   await publish(snapshot,{dryRun:true});
 });
+
+test('historical AA reference cannot be replaced with current composite', async () => {
+  const changed = structuredClone(snapshot);
+  changed.rows[ANCHOR].aa -= 1;
+  await assert.rejects(publish(changed,{dryRun:true}),/Unapproved historical AA reference/);
+});

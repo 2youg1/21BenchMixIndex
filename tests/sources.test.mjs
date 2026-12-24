@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {aaScores, lookupName, props, tableScores} from '../scripts/sources.mjs';
+import {aaScores, readModel, lookupName, props, tableScores} from '../scripts/sources.mjs';
 
 function script(part) {
   return '<script>self.__next_f.push(' + JSON.stringify([1,part]) + ')</script>';
@@ -17,14 +17,19 @@ test('evaluation takes precedence, then the same metric and effort on the board 
   const boards = {fc:new Map([[model.aaVariant,.3]]), tb:new Map([['Model (high)',.8]]),
     aa:[{shortName:model.aaVariant,intelligenceIndex:45.4444,scores:{'frontiercode-2-0':.1,'terminalbench-4-1':0}}]};
   const result = await aaScores(model,boards,()=>assert.fail('No page fallback needed'));
-  assert.deepEqual(result.values,{fc:.3,tb:0,aa:45.444});
-  assert.deepEqual(result.sources,{fc:'fc',tb:'aa',aa:'aa'});
+  assert.deepEqual(result.values,{fc:.3,tb:0});
+  assert.deepEqual(result.sources,{fc:'fc',tb:'aa'});
   boards.aa = [];
-  const page = async () => 'Intelligence Index v5.0.2'+script('1:{"initialModels":[{"shortName":"Model (max)","intelligenceIndex":44,"terminalBench41":0.42}]}\n');
+  const page = async () => 'Intelligence Index v5.1.1 FrontierCode-AA 2.0 Terminal-Bench 4.1'+
+    script('1:'+JSON.stringify({initialModels:[{shortName:'Model (max)',release:{slug:'model'},intelligenceIndex:44,
+      frontiercode20:.468989141414141,terminalBench41:.42}]})+'\n');
   const fallback = await aaScores(model,boards,page);
   assert.equal(fallback.values.tb,.42);
   assert.equal(fallback.sources.tb,'https://artificialanalysis.ai/models/model');
   await assert.rejects(aaScores({...model,aaVariant:'Another'},boards,page),/No AA/);
+  await assert.rejects(aaScores(model,boards,async()=> (await page()).replace('Terminal-Bench 4.1','Terminal-Bench 4.0')),/benchmark version/);
+  await assert.rejects(aaScores(model,boards,async()=> (await page()).replace('5.1.1','5.2')),/source version/);
+
 });
 
 function table(rows) {
@@ -43,4 +48,51 @@ test('Cursor takes the best effort and VALS distinguishes releases and harnesses
   assert.equal(tableScores(pb,'pb').get('Another'),0);
   assert.throws(()=>tableScores(pb.replace('0.50%','105%'),'pb'),/Invalid reading/);
   assert.throws(()=>tableScores('<html>Blocked</html>','pb'),/No results/);
+});
+
+test('deprecated exact-effort fixture uses explicit v2.0 field, rejects conflicts, and ignores new composite', async () => {
+  const model = {id:'claude-opus-5-5',name:'Claude Opus 5.5',aaVariant:'Claude Opus 5.5 (max)',agent:'Claude Code - Claude Opus 5.5 (max)',fit:{}};
+  const boards = {fc:new Map(),tb:new Map(),aa:[],
+    ...Object.fromEntries(['cb','vcb100','fswe','vcb','pb'].map(k=>[k,new Map([[k==='cb'?'Opus 5.5':model.name,.5]])])),
+    swe:new Map([[model.agent,.6586]])};
+  const fixture = (overrides={}) => 'Intelligence Index v5.1.1 FrontierCode-AA 2.0 Terminal-Bench 4.1'+script('1:'+JSON.stringify({
+    initialModels:[{shortName:'Claude Opus 5.5 (high)',release:{slug:model.id},frontiercode20:.3592785,terminalBench41:.560606},
+    {shortName:model.aaVariant,release:{slug:model.id},frontiercode:.521731,frontiercode20:.468989141414141,
+      terminalBench41:.590909090909091,intelligenceIndex:55.1326026904028,...overrides}]
+  })+'\n');
+  const current = await aaScores(model,boards,async()=>fixture());
+  assert.deepEqual(current.values,{fc:.469,tb:.5909});
+  const historical = {rows:{[model.id]:{variant:model.aaVariant,value:59.125,source:'aa'}}};
+  const row = await readModel(model,boards,async()=>fixture(),historical);
+  assert.equal(row.aa,59.125);
+  assert.equal(row.metrics.fc,.469);
+  assert.equal(row.sources.aa,'aa');
+  await assert.rejects(readModel({...model,aaVariant:'Claude Opus 5.5 (high)'},boards,async()=>fixture(),historical),/No approved historical/);
+  await assert.rejects(aaScores(model,boards,async()=>fixture({frontierCode20:.9})),/Ambiguous reading/);
+  await assert.rejects(aaScores(model,boards,async()=>fixture({frontiercode20:null})),/No AA fc/);
+  await assert.rejects(aaScores(model,boards,async()=>fixture({release:{slug:'claude-opus-5-6'}})),/Unexpected AA release/);
+  assert.equal((await aaScores(model,boards,async()=>fixture({frontiercode20:null,frontierCode20:0}))).values.fc,0);
+});
+
+test('CursorBench 4.1 Gemini labels are four reviewed mappings, not a generic generation alias', () => {
+  for (const [name, expected] of [['Gemini 4 Neon','Gemini Neon'],['Gemini 4 Carbon','Gemini Carbon'],
+    ['Gemini 4 Hydrogen','Gemini Hydrogen'],['Gemini 4 Argon','Gemini Argon']]) {
+    assert.equal(lookupName({name},'cb'),expected);
+  }
+  assert.equal(lookupName({name:'Gemini 5 Neon'},'cb'),'Gemini 5 Neon');
+});
+
+test('reviewed Cursor alias accepts historical spelling but rejects conflicting measured scores', async () => {
+  const model = {id:'gemini-4-neon',name:'Gemini 4 Neon',aaVariant:'Gemini 4 Neon (xhigh)',agent:'agent',fit:{}};
+  const boards = {fc:new Map([[model.aaVariant,.4]]),tb:new Map([[model.aaVariant,.6]]),aa:[],cb:new Map(),
+    ...Object.fromEntries(['vcb100','fswe','vcb','pb'].map(k=>[k,new Map([[model.name,.5]])])),
+    swe:new Map([[model.agent,.6]])};
+  const historic = {rows:{[model.id]:{variant:model.aaVariant,value:61.5,source:'aa'}}};
+  const fail = ()=>assert.fail('No model page required');
+  boards.cb.set('Gemini 4 Neon',.654);
+  assert.equal((await readModel(model,boards,fail,historic)).metrics.cb,.654);
+  boards.cb.set('Gemini Neon',.654);
+  assert.equal((await readModel(model,boards,fail,historic)).metrics.cb,.654);
+  boards.cb.set('Gemini Neon',.66);
+  await assert.rejects(readModel(model,boards,fail,historic),/Ambiguous CursorBench aliases/);
 });

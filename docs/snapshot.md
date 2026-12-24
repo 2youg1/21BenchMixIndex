@@ -58,12 +58,14 @@ AA′  = AA / AA(Claude Fable 5.2)
 Δ AA = 100 × (MIX − AA′)
 ```
 
-分母为零时 RAW 记 0。VCB100、FSWE、PB 的预设下限分别为 19.83%、4.10%、0%。AA Intelligence Index v5.0.2 只用于对照。页面也能将两列分别除以各自最高分，或直接显示 RAW 与 AA/100。各项差值均在显示舍入前计算。
+分母为零时 RAW 记 0。VCB100、FSWE、PB 的预设下限分别为 19.83%、4.10%、0%。AA Intelligence Index v5.0.2 只用于历史对照。自上游切换到 v5.1.1 后，全部 31 项综合分固定为 2026-12-18 的已发布值（[冻结读数](../data/aa-reference.json)）；不使用新版综合分或将 N/A 记为零。迁移综合分版本需单独核实。页面也能将两列分别除以各自最高分，或直接显示 RAW 与 AA/100。各项差值均在显示舍入前计算。
 
 ### 如何核实 AA 和相近型号
 
-- FC、TB 优先查独立评测页。单项页没有对应档位时，按同一版本与推理档位查 [AA 模型榜](https://artificialanalysis.ai/leaderboards/models) 的 `frontiercode-2-0`、`terminalbench-4-1`，再查具体型号页的 `frontierCode20`、`terminalBench41`。2026-12-16 这两项各有 18 条来自单项页、3 条来自榜单、10 条来自型号页。每条记录的 `sources` 保存最终出处。
+- FC、TB 优先查独立评测页。单项页没有对应档位时，按同一版本与推理档位查 [AA 模型榜](https://artificialanalysis.ai/leaderboards/models) 的 `frontiercode-2-0`、`terminalbench-4-1`，再查具体型号页的 `frontiercode20`（兼容旧字段 `frontierCode20`）、`terminalBench41`。上游 v5.1.1 的 [方法记录](https://artificialanalysis.ai/methodology/intelligence-benchmarking#version-history) 显示 TB 4.1 更新至 mini-swe-agent 3.1.0（含上下文压缩）；本项目继续收录 AA 当前同名、同版本的独立评测读数，不声称每个型号都已按新 harness 重跑。2026-12-16 这两项各有 18 条来自单项页、3 条来自榜单、10 条来自型号页。每条记录的 `sources` 保存最终出处。
 - SWE 采用 [AA 编码代理榜](https://artificialanalysis.ai/agents/coding-agents)中指定代理的 `swe-atlas-qna` 子项。代理跑出的 FC、TB 不补入单项。不同评测的框架、推理预算和判分方法仍有差异。
+- CursorBench 4.1 当前表将 Gemini 4 Neon、Carbon、Hydrogen、Argon 改显示为 Gemini Neon、Carbon、Hydrogen、Argon；四组最高分与旧表分别对应 65.4%、61.5%、61.4%、56.5%。只映射这四个名称，冲突即停止发布，不泛化至未来版本。
+- Kimi K3.1 Pro 的原 MAX 档读数现标为 `Kimi K3.1 Pro (max)`（原 FC 25.45%、SWE 56.72% 与新标签一致；[型号页](https://artificialanalysis.ai/models/kimi-k3-1-pro) 新增 high 档，没有 FC/TB 读数）。不使用 high 档做回退。
 - [模型清单](../data/catalog.json)区分版本、档位、代理、发布日期和拟合参考。不同后缀的成绩只在明确列为参考时用于估计。没有匹配的成绩记 `null`，实测零分保留为 `0`。
 
 **DeepSeek V4.1 Flash 1214** 在 2026-12-16 有四项实测，FC 28.40%、SWE 63.44%、TB 53.03%、VCB 72.93%。[AA 型号页](https://artificialanalysis.ai/models/deepseek-v4-1-flash)给出的通用指数为 40.642。[VALS 的 1214](https://www.vals.ai/models/deepseek_deepseek-v4.1-flash-1214) 与 [1017](https://www.vals.ai/models/deepseek_deepseek-v4.1-flash-1017)、[无后缀版本](https://www.vals.ai/models/deepseek_deepseek-v4.1-flash)分开处理。
@@ -108,6 +110,6 @@ node --test tests/*.test.mjs
 
 The scatter plot shows the release date reported by AA and the pre-normalisation score under one common snapshot. Each dot is a model release. Select a point to inspect its inputs and sources. Changing the display scale leaves RAW unchanged.
 
-MIX v2 multiplies task priority by a private or public task factor (1.25 or 0.75) and a bounded activity factor. Distinct months with new or materially revised tasks have a four-month half-life. Estimates receive half weight. A missing CursorBench score redistributes its share across the remaining inputs. The main board requires six observed scores. AA Intelligence is a separate reference.
+MIX v2 multiplies task priority by a private or public task factor (1.25 or 0.75) and a bounded activity factor. Distinct months with new or materially revised tasks have a four-month half-life. Estimates receive half weight. A missing CursorBench score redistributes its share across the remaining inputs. The main board requires six observed scores. AA Intelligence v5.0.2 is a frozen historical reference from 2026-12-18. It is kept separate from live v5.1.1 and from the refreshed standalone FC/TB measurements.
 
-FC and TB prioritise standalone AA evaluations, then the exact version and effort on the AA leaderboard or model page. SWE uses the named coding agent. The scheduled workflow refreshes approved releases daily and recalculates weights each month. New releases and task revisions require a catalog review. The dated example above records the first v2 snapshot. See the [English board](../README.en.md) for current results.
+FC and TB prioritise standalone AA evaluations, then the exact version and effort on the AA leaderboard or model page. SWE uses the named coding agent. The scheduled workflow refreshes approved coding measurements daily and recalculates weights each month. New releases and task revisions require a catalog review. The dated example above records the first v2 snapshot. See the [English board](../README.en.md) for current results.
