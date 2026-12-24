@@ -10,7 +10,7 @@ The Coding Model Mixture Index combines eight coding evaluations into a reproduc
 
 Download [21BenchMixIndex.html](21BenchMixIndex.html) and open it in a browser. Select **EN** in the header. The file works offline with embedded scripts, styles, data, model marks and the Latin subset of Inter. Chinese glyphs use local fonts. No build or install is required.
 
-For GitHub Pages hosted from the repository root, [index.html](index.html) points to the current snapshot. The date marks the snapshot build. The [daily workflow](.github/workflows/refresh.yml) checks approved releases at 21:23 UTC and rebuilds the HTML and both boards on a change or a new month. Maintainers verify new releases, effort levels and task revisions. Downloaded copies remain fixed.
+For GitHub Pages hosted from the repository root, [index.html](index.html) points to the current snapshot. The date marks the snapshot build. The [daily workflow](.github/workflows/refresh.yml) checks approved releases at 21:23 UTC and rebuilds the HTML and both boards on a change or a new month. Maintainers verify new releases, effort levels and task revisions. Downloaded copies remain fixed. AA v5.1.1 updated the TB 4.1 harness; this project uses the currently published same-version scores, without assuming that all old models have been rerun.
 
 <!-- BEGIN BOARD -->
 ## Main board · 2026-12-18
@@ -41,7 +41,7 @@ For GitHub Pages hosted from the repository root, [index.html](index.html) point
 
 FC 32.46% · CB 31.70% · SWE 4.51% · TB 7.73% · VCB100 10.62% · FSWE 3.72% · VCB 6.25% · PB 3.01%
 
-Both formulas use this snapshot, recommended estimates and Claude Fable 5.2 = 1. The difference isolates the formula change. AA is a separate reference.
+Both formulas use this snapshot, recommended estimates and Claude Fable 5.2 = 1. The difference isolates the formula change. AA is a separate historical reference (v5.0.2, 2026-12-18); [archived readings](https://github.com/2youg1/21BenchMixIndex/blob/ac4f9d320cce9375b71a69213b78f36a65cb6513/data/snapshot.json).
 <!-- END BOARD -->
 
 ## Release dates and raw scores

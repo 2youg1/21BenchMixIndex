@@ -45,7 +45,7 @@ function replaceBlock(text, start, end, value) {
   return text.slice(0, a + start.length) + '\n' + value + '\n' + text.slice(b);
 }
 
-function summary(en, date, rows, observed, total, metrics, weights) {
+function summary(en, date, rows, observed, total, metrics, weights, reference) {
   const lines = [
     en ? '## Main board · ' + date : '## 主表 · ' + date,
     '',
@@ -58,8 +58,8 @@ function summary(en, date, rows, observed, total, metrics, weights) {
     '',
     KEYS.map(k => metrics[k].short + ' ' + weights[k].toFixed(2) + '%').join(' · '),
     '',
-    en ? 'Both formulas use this snapshot, recommended estimates and Claude Fable 5.2 = 1. The difference isolates the formula change. AA is a separate reference.'
-       : '两版公式均使用本期数据和推荐拟合，以 Claude Fable 5.2 为 1。差值只反映公式变化。AA 仅作对照。'
+    en ? 'Both formulas use this snapshot, recommended estimates and Claude Fable 5.2 = 1. The difference isolates the formula change. AA is a separate historical reference (v'+reference.version+', '+reference.asOf+'); [archived readings]('+reference.snapshotUrl+').'
+       : '两版公式均使用本期数据和推荐拟合，以 Claude Fable 5.2 为 1。差值只反映公式变化。AA 仅作历史对照（v'+reference.version+'，'+reference.asOf+'），[历史读数]('+reference.snapshotUrl+')。'
   ];
   return lines.join('\n');
 }
@@ -68,6 +68,14 @@ export async function publish(snapshot, {dryRun = false} = {}) {
   const catalog = await json('data/catalog.json');
   const metrics = await json('data/benchmarks.json');
   validate(catalog, snapshot);
+  const reference = await json('data/aa-reference.json');
+  check(reference.version === '5.0.2' && /^\d{4}-\d{2}-\d{2}$/.test(reference.asOf) && reference.asOf <= snapshot.asOf,
+    'Invalid historical AA reference version or date');
+  for (const model of catalog) {
+    const row = reference.rows[model.id];
+    check(row?.variant === model.aaVariant && row.value === snapshot.rows[model.id].aa &&
+      row.source === snapshot.rows[model.id].sources.aa, 'Unapproved historical AA reference for ' + model.id);
+  }
   const date = snapshot.asOf;
   for (const k of KEYS) {
     const m = metrics[k];
@@ -88,6 +96,7 @@ export async function publish(snapshot, {dryRun = false} = {}) {
     'const METRICS = ' + safe(metrics) + ';',
     'const SOURCES = ' + safe(URLS) + ';',
     'const AS_OF = ' + safe(date) + ';',
+    'const AA_REFERENCE = ' + safe({version:reference.version,asOf:reference.asOf,snapshotUrl:reference.snapshotUrl}) + ';',
     engine
   ].join('\n');
   const files = {};
@@ -96,7 +105,7 @@ export async function publish(snapshot, {dryRun = false} = {}) {
     .replace(/(<meta name="release-date" content=")[^"]+"/, '$1' + date.slice(2).replaceAll('-', '/') + '"');
   for (const file of ['README.md','README.en.md']) {
     files[file] = replaceBlock(await read(file), '<!-- BEGIN BOARD -->', '<!-- END BOARD -->',
-      summary(file.includes('.en.'), date, main, observed, models.length, metrics, weights));
+      summary(file.includes('.en.'), date, main, observed, models.length, metrics, weights, reference));
   }
   for (const [file, text] of Object.entries(files)) {
     if (await read(file) === text) continue;

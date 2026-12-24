@@ -86,7 +86,7 @@ export function tableScores(html, key) {
 
 export function parsePages(pages) {
   const expect = {fc:'FrontierCode-AA 2.0 Benchmark', tb:'Terminal-Bench 4.1 Benchmark',
-    aa:'Intelligence Index v5.0.2', coding:'Coding Agent Index v2.1', cb:'CursorBench 4.1',
+    aa:'Intelligence Index v5.1.1', coding:'Coding Agent Index v2.1', cb:'CursorBench 4.1',
     vcb:'Vibe Code Bench v1.1.1', vcb100:'Vibe Code Bench 1-100 v1.1', pb:'ProgramBench', fswe:'34 tasks'};
   for (const [k, text] of Object.entries(expect)) check(pages[k].includes(text), k + ' version changed, check source');
   const scores = {};
@@ -116,8 +116,15 @@ const valsAlias = {
   'GLM-5.3':'GLM 5.3', 'GLM-5.3 Flash':'GLM 5.3 Flash', 'Qwen3.8 Max 0902':'Qwen 3.8 Max 0902'
 };
 
+// CursorBench 4.1 dropped the generation numeral from these four published names.
+// Keep the mapping explicit so that a future Gemini release never inherits old scores.
+const cursorAlias = {
+  'Gemini 4 Neon':'Gemini Neon', 'Gemini 4 Carbon':'Gemini Carbon',
+  'Gemini 4 Hydrogen':'Gemini Hydrogen', 'Gemini 4 Argon':'Gemini Argon'
+};
+
 export function lookupName(model, key) {
-  if (key === 'cb') return model.name.replace(/^Claude /, '');
+  if (key === 'cb') return cursorAlias[model.name] ?? model.name.replace(/^Claude /, '');
   if (key === 'fswe') return model.name === 'Qwen3.8 Max 0902' ? 'Qwen3.8-Max-0902' : model.name;
   if (key === 'swe') return model.agent;
   return valsAlias[model.name] ?? model.name;
@@ -128,8 +135,8 @@ export function lookupName(model, key) {
 export async function aaScores(model, boards, fetchModel) {
   const name = model.aaVariant;
   const row = boards.aa.find(r => r.shortName === name);
-  const values = {fc:boards.fc.get(name), tb:boards.tb.get(name), aa:row?.intelligenceIndex};
-  const sources = {fc:'fc', tb:'tb', aa:'aa'};
+  const values = {fc:boards.fc.get(name), tb:boards.tb.get(name)};
+  const sources = {fc:'fc', tb:'tb'};
   for (const [key, slug] of [['fc','frontiercode-2-0'], ['tb','terminalbench-4-1']]) {
     if (values[key] == null) {
       values[key] = row?.scores?.[slug];
@@ -141,28 +148,53 @@ export async function aaScores(model, boards, fetchModel) {
     check(/^[a-z0-9-]+$/.test(slug), 'Invalid model slug');
     const url = 'https://artificialanalysis.ai/models/' + slug;
     const page = await fetchModel(slug, url);
-    check(page.includes('Intelligence Index v5.0.2'), 'Check AA version for ' + name);
-    const match = props(page, 'initialModels').find(r => r.shortName === name);
-    for (const [key, field] of [['fc','frontierCode20'],['tb','terminalBench41'],['aa','intelligenceIndex']]) {
+    // The generic index's version is independent of these standalone metrics.
+    // Confirm the reviewed upstream generation and each benchmark before reading its field.
+    check(page.includes('Intelligence Index v5.1.1'), 'Check AA source version for ' + name);
+    const matches = props(page, 'initialModels').filter(r => r.shortName === name);
+    const direct = new Map();
+    for (const match of matches) {
+      check(match.release?.slug === slug, 'Unexpected AA release for ' + name);
+      for (const [key, title, fields] of [
+        ['fc','FrontierCode-AA 2.0',['frontiercode20','frontierCode20']],
+        ['tb','Terminal-Bench 4.1',['terminalBench41']]
+      ]) {
+        if (values[key] != null) continue;
+        check(page.includes(title), 'Check AA benchmark version for ' + name + ' ' + key);
+        for (const field of fields) {
+          if (match[field] != null) unique(direct, key, rounded(match[field]));
+        }
+      }
+    }
+    for (const key of ['fc','tb']) {
       if (values[key] != null) continue;
-      values[key] = match?.[field];
+      values[key] = direct.get(key);
       sources[key] = url;
     }
   }
-  for (const key of ['fc','tb','aa']) {
+  for (const key of ['fc','tb']) {
     check(values[key] != null, 'No AA ' + key + ' for ' + name);
-    values[key] = key === 'aa' ? rounded(values[key], 3, 100) : rounded(values[key]);
+    values[key] = rounded(values[key]);
   }
   return {values, sources};
 }
 
 const floors = {vcb100:.1983, fswe:.041, pb:0};
-export async function readModel(model, boards, fetchModel) {
+export async function readModel(model, boards, fetchModel, reference) {
+  const historic = reference?.rows?.[model.id];
+  check(historic?.variant === model.aaVariant, 'No approved historical AA v5.0.2 reference for ' + model.name);
+  const aa = rounded(historic.value, 3, 100);
   const {values, sources} = await aaScores(model, boards, fetchModel);
   const metrics = {};
   const suggest = {};
   for (const k of KEYS) {
     metrics[k] = values[k] ?? boards[k].get(lookupName(model, k)) ?? null;
+    if (k === 'cb' && Object.hasOwn(cursorAlias, model.name)) {
+      const oldLabel = boards[k].get(model.name);
+      check(metrics[k] == null || oldLabel == null || metrics[k] === oldLabel,
+        'Ambiguous CursorBench aliases for ' + model.name);
+      metrics[k] ??= oldLabel ?? null;
+    }
     if (metrics[k] != null || k === 'cb') continue;
     check(Object.hasOwn(model.fit, k), 'No approved source for ' + model.name + ' ' + k);
     const ref = model.fit[k];
@@ -173,5 +205,5 @@ export async function readModel(model, boards, fetchModel) {
     const src = ref ? ref[0] + ' 实测 ' + pct + '（' + ref[1] + '）' : '地底分 ' + pct;
     suggest[k] = {rec, floor, src};
   }
-  return {aa:values.aa, metrics, sources, suggest};
+  return {aa, metrics, sources:{...sources, aa:historic.source}, suggest};
 }

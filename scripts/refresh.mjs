@@ -6,6 +6,7 @@ import {publish, validate, root} from './build.mjs';
 
 process.chdir(root);
 const catalog = JSON.parse(await readFile('data/catalog.json', 'utf8'));
+const reference = JSON.parse(await readFile('data/aa-reference.json', 'utf8'));
 const previous = JSON.parse(await readFile('data/snapshot.json', 'utf8'));
 const date = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Tokyo'}).format(new Date());
 const get = (key, url) => download(key, url, process.env.BENCH_CACHE);
@@ -17,7 +18,7 @@ for (const [key, url] of Object.entries(URLS)) {
 const boards = parsePages(pages);
 const rows = {};
 for (const model of catalog) {
-  const row = await readModel(model, boards, get);
+  const row = await readModel(model, boards, get, reference);
   const old = previous.rows[model.id];
   for (const key of KEYS) {
     const now = row.metrics[key];

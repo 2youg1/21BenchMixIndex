@@ -1,0 +1,163 @@
+{
+  "version": "5.0.2",
+  "asOf": "2026-12-18",
+  "snapshotUrl": "https://github.com/2youg1/21BenchMixIndex/blob/ac4f9d320cce9375b71a69213b78f36a65cb6513/data/snapshot.json",
+  "rows": {
+    "claude-fable-5-2": {
+      "variant": "Claude Fable 5.2 (xhigh)",
+      "value": 62.217,
+      "source": "aa"
+    },
+    "claude-opus-5-5": {
+      "variant": "Claude Opus 5.5 (max)",
+      "value": 59.125,
+      "source": "aa"
+    },
+    "claude-sonnet-5-5": {
+      "variant": "Claude Sonnet 5.5 (max)",
+      "value": 54.728,
+      "source": "aa"
+    },
+    "claude-haiku-5-5": {
+      "variant": "Claude Haiku 5.5 (max)",
+      "value": 36.535,
+      "source": "aa"
+    },
+    "claude-fable-5-1": {
+      "variant": "Claude Fable 5.1 (max)",
+      "value": 49.278,
+      "source": "https://artificialanalysis.ai/models/claude-fable-5-1"
+    },
+    "gemini-4-neon": {
+      "variant": "Gemini 4 Neon (xhigh)",
+      "value": 61.55,
+      "source": "aa"
+    },
+    "gemini-4-carbon": {
+      "variant": "Gemini 4 Carbon (high)",
+      "value": 60.127,
+      "source": "aa"
+    },
+    "gemini-4-hydrogen": {
+      "variant": "Gemini 4 Hydrogen (xhigh)",
+      "value": 54.071,
+      "source": "aa"
+    },
+    "gemini-4-argon": {
+      "variant": "Gemini 4 Argon (high)",
+      "value": 50.513,
+      "source": "aa"
+    },
+    "gpt-6-2-astra": {
+      "variant": "GPT-6.2 Astra (max)",
+      "value": 62.189,
+      "source": "https://artificialanalysis.ai/models/gpt-6-2-astra"
+    },
+    "gpt-6-astra": {
+      "variant": "GPT-6 Astra (max)",
+      "value": 56.854,
+      "source": "https://artificialanalysis.ai/models/gpt-6-astra"
+    },
+    "gpt-6-2-sol": {
+      "variant": "GPT-6.2 Sol (max)",
+      "value": 57.258,
+      "source": "aa"
+    },
+    "gpt-6-luna": {
+      "variant": "GPT-6 Luna (max)",
+      "value": 27.855,
+      "source": "aa"
+    },
+    "grok-4-7": {
+      "variant": "Grok 4.7 (xhigh)",
+      "value": 35.366,
+      "source": "aa"
+    },
+    "glm-5-3": {
+      "variant": "GLM-5.3 (max)",
+      "value": 31.552,
+      "source": "https://artificialanalysis.ai/models/glm-5-3"
+    },
+    "kimi-k3-1-pro": {
+      "variant": "Kimi K3.1 Pro (max)",
+      "value": 46.554,
+      "source": "aa",
+      "originalVariant": "Kimi K3.1 Pro"
+    },
+    "mistral-large-4": {
+      "variant": "Mistral Large 4 (high)",
+      "value": 26.125,
+      "source": "aa"
+    },
+    "muse-wonder-full": {
+      "variant": "Muse Wonder Full (max)",
+      "value": 49.926,
+      "source": "aa"
+    },
+    "muse-wonder": {
+      "variant": "Muse Wonder (max)",
+      "value": 43.726,
+      "source": "aa"
+    },
+    "muse-spark-1-3": {
+      "variant": "Muse Spark 1.3 (max)",
+      "value": 36.617,
+      "source": "https://artificialanalysis.ai/models/muse-spark-1-3"
+    },
+    "muse-ember": {
+      "variant": "Muse Ember (max)",
+      "value": 36.092,
+      "source": "https://artificialanalysis.ai/models/muse-ember"
+    },
+    "deepseek-v4-1-flash": {
+      "variant": "DeepSeek V4.1 Flash 1017 (max)",
+      "value": 32.404,
+      "source": "https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017"
+    },
+    "qwen3-8-max": {
+      "variant": "Qwen3.8 Max (0902)",
+      "value": 33.686,
+      "source": "https://artificialanalysis.ai/models/qwen3-8-max"
+    },
+    "step-5-preview": {
+      "variant": "Step 5 Preview",
+      "value": 28.516,
+      "source": "https://artificialanalysis.ai/models/step-5-preview"
+    },
+    "beam-1-0": {
+      "variant": "Beam 1.0",
+      "value": 17.663,
+      "source": "aa"
+    },
+    "gpt-6-1-sol": {
+      "variant": "GPT-6.1 Sol (max)",
+      "value": 54.659,
+      "source": "https://artificialanalysis.ai/models/gpt-6-1-sol"
+    },
+    "gpt-6-1-terra": {
+      "variant": "GPT-6.1 Terra (max)",
+      "value": 51.391,
+      "source": "aa"
+    },
+    "glm-5-3-flash": {
+      "variant": "GLM-5.3-Flash (max)",
+      "value": 27.743,
+      "source": "aa"
+    },
+    "muse-ember-1-1": {
+      "variant": "Muse Ember 1.1 (max)",
+      "value": 40.761,
+      "source": "aa"
+    },
+    "gpt-6-3-astra": {
+      "variant": "GPT-6.3 Astra (max)",
+      "value": 64.03,
+      "source": "aa"
+    },
+    "deepseek-v4-1-flash-1214": {
+      "variant": "DeepSeek V4.1 Flash 1214 (max)",
+      "value": 40.642,
+      "source": "aa"
+    }
+  }
+}
