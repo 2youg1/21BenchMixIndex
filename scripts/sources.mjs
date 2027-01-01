@@ -86,9 +86,16 @@ export function tableScores(html, key) {
 
 export function parsePages(pages) {
   const expect = {fc:'FrontierCode-AA 2.0 Benchmark', tb:'Terminal-Bench 4.1 Benchmark',
-    aa:'Intelligence Index v5.1.1', coding:'Coding Agent Index v2.1', cb:'CursorBench 4.1',
+    aa:'Intelligence Index v5.1.1', coding:'Coding Agent Index v2.1',
     vcb:'Vibe Code Bench v1.1.1', vcb100:'Vibe Code Bench 1-100 v1.1', pb:'ProgramBench', fswe:'34 tasks'};
   for (const [k, text] of Object.entries(expect)) check(pages[k].includes(text), k + ' version changed, check source');
+  // Cursor renamed the leaderboard, not the benchmark generation. Read the actual
+  // heading rather than matching a historical version in its changelog or scripts.
+  const headings = Array.from(pages.cb.replace(/<!--.*?-->|<script\b[^>]*>.*?<\/script>/gis, '')
+    .matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gis), m =>
+      m[1].replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;|&#xA0;/gi, ' ').replace(/\s+/g, ' ').trim());
+  check(headings.length === 1 && /^(?:CursorBench|CodeBench) 4\.1$/.test(headings[0]),
+    'cb version changed, check source');
   const scores = {};
   for (const key of ['vcb','vcb100','pb','cb']) scores[key] = tableScores(pages[key],key);
   scores.fswe = new Map();

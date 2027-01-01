@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-25",
+  "asOf": "2027-01-01",
   "rows": {
     "claude-fable-5-2": {
       "aa": 62.217,
@@ -353,8 +353,8 @@
         "pb": 0.005
       },
       "sources": {
-        "fc": "fc",
-        "tb": "tb",
+        "fc": "https://artificialanalysis.ai/models/grok-4-7",
+        "tb": "https://artificialanalysis.ai/models/grok-4-7",
         "aa": "aa"
       },
       "suggest": {}
