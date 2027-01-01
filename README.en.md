@@ -13,7 +13,7 @@ Download [21BenchMixIndex.html](21BenchMixIndex.html) and open it in a browser. 
 For GitHub Pages hosted from the repository root, [index.html](index.html) points to the current snapshot. The date marks the snapshot build. The [daily workflow](.github/workflows/refresh.yml) checks approved releases at 21:23 UTC and rebuilds the HTML and both boards on a change or a new month. Maintainers verify new releases, effort levels and task revisions. Downloaded copies remain fixed. AA v5.1.1 updated the TB 4.1 harness; this project uses the currently published same-version scores, without assuming that all old models have been rerun.
 
 <!-- BEGIN BOARD -->
-## Main board · 2026-12-25
+## Main board · 2027-01-01
 
 **31 models · 181 observations**. These 19 models have at least 6 measured inputs. Select **All models** for the full pool.
 
@@ -24,22 +24,22 @@ For GitHub Pages hosted from the repository root, [index.html](index.html) point
 | 3 | Gemini 4 Neon | 1.009 | +13.8 | 0.989 | 7/8 |
 | 4 | Claude Fable 5.2 | 1.000 | 0.0 | 1.000 | 7/8 |
 | 5 | Gemini 4 Carbon | 0.971 | +13.2 | 0.966 | 7/8 |
-| 6 | Claude Opus 5.5 | 0.942 | -2.8 | 0.950 | 8/8 |
+| 6 | Claude Opus 5.5 | 0.942 | -2.7 | 0.950 | 8/8 |
 | 7 | Gemini 4 Hydrogen | 0.931 | +15.4 | 0.869 | 6/8 |
 | 8 | GPT-6.2 Sol | 0.919 | +15.8 | 0.920 | 6/8 |
 | 9 | Claude Sonnet 5.5 | 0.915 | +8.0 | 0.880 | 7/8 |
 | 10 | GPT-6 Astra | 0.876 | +6.8 | 0.914 | 6/8 |
 | 11 | GPT-6.1 Sol | 0.819 | +9.5 | 0.879 | 6/8 |
-| 12 | Gemini 4 Argon | 0.794 | +12.6 | 0.812 | 7/8 |
-| 13 | Claude Fable 5.1 | 0.750 | +3.9 | 0.792 | 6/8 |
+| 12 | Gemini 4 Argon | 0.795 | +12.7 | 0.812 | 7/8 |
+| 13 | Claude Fable 5.1 | 0.751 | +4.1 | 0.792 | 6/8 |
 | 14 | Claude Haiku 5.5 | 0.738 | +16.5 | 0.587 | 7/8 |
 | 15 | Grok 4.7 | 0.682 | +12.3 | 0.568 | 8/8 |
-| 16 | Muse Spark 1.3 | 0.622 | +9.4 | 0.589 | 7/8 |
-| 17 | GLM-5.3 | 0.562 | +6.6 | 0.507 | 7/8 |
-| 18 | GPT-6 Luna | 0.531 | +12.3 | 0.448 | 6/8 |
-| 19 | GLM-5.3 Flash | 0.387 | +1.6 | 0.446 | 6/8 |
+| 16 | Muse Spark 1.3 | 0.623 | +9.4 | 0.589 | 7/8 |
+| 17 | GLM-5.3 | 0.563 | +6.7 | 0.507 | 7/8 |
+| 18 | GPT-6 Luna | 0.532 | +12.4 | 0.448 | 6/8 |
+| 19 | GLM-5.3 Flash | 0.387 | +1.7 | 0.446 | 6/8 |
 
-FC 32.46% · CB 31.70% · SWE 4.51% · TB 7.73% · VCB100 10.62% · FSWE 3.72% · VCB 6.25% · PB 3.01%
+FC 32.30% · CB 31.75% · SWE 4.57% · TB 7.69% · VCB100 10.56% · FSWE 3.71% · VCB 6.38% · PB 3.04%
 
 Both formulas use this snapshot, recommended estimates and Claude Fable 5.2 = 1. The difference isolates the formula change. AA is a separate historical reference (v5.0.2, 2026-12-18); [archived readings](https://github.com/2youg1/21BenchMixIndex/blob/ac4f9d320cce9375b71a69213b78f36a65cb6513/data/snapshot.json).
 <!-- END BOARD -->

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {aaScores, readModel, lookupName, props, tableScores} from '../scripts/sources.mjs';
+import {aaScores, readModel, lookupName, parsePages, props, tableScores} from '../scripts/sources.mjs';
 
 function script(part) {
   return '<script>self.__next_f.push(' + JSON.stringify([1,part]) + ')</script>';
@@ -35,6 +35,33 @@ test('evaluation takes precedence, then the same metric and effort on the board 
 function table(rows) {
   return '<table>'+rows.map(row=>'<tr>'+row.map(t=>'<td><span>'+t+'</span></td>').join('')+'</tr>').join('')+'</table>';
 }
+
+test('Cursor/CodeBench heading accepts exactly 4.1, not historical mentions or newer versions', () => {
+  const propsPage = (title,key,rows) => title + script('1:'+JSON.stringify({[key]:rows})+'\n');
+  const accuracy = table([['Rank','Model','Accuracy'],['1','A','50%']]);
+  const pages = {
+    fc:propsPage('FrontierCode-AA 2.0 Benchmark','initialModels',[{shortName:'A',score:.4}]),
+    tb:propsPage('Terminal-Bench 4.1 Benchmark','initialModels',[{shortName:'A',score:.6}]),
+    aa:propsPage('Intelligence Index v5.1.1','initialModels',[{shortName:'A'}]),
+    coding:'Coding Agent Index v2.1'+script('1:'+JSON.stringify({rows:[{shortLabel:'A'}],benchmarkRows:[{shortLabel:'A'}]})+'\n'),
+    vcb:'Vibe Code Bench v1.1.1'+table([['Rank','Model','Harness','Score'],['1','A','OpenHands','50%']]),
+    vcb100:'Vibe Code Bench 1-100 v1.1'+accuracy,
+    pb:'ProgramBench'+accuracy,
+    fswe:propsPage('34 tasks','entries',[{abs:{mean:[{harness:'proximus',model:'A',overall:50}]}}]),
+  };
+  const cb = table([['','Model','Score'],['1','A High','50%']]);
+  for (const heading of ['<h1>CursorBench 4.1</h1>','<h1 class="type-lg">CodeBench 4.1</h1>',
+    '<h1>CodeBench&nbsp;<span>4.1</span></h1>']) {
+    assert.equal(parsePages({...pages,cb:heading+cb}).cb.get('A'),.5);
+  }
+  for (const heading of ['<h1>CodeBench 4.2</h1><h3>CursorBench 4.1</h3>',
+    '<h1>CodeBench 4.10</h1>', '<h1>CursorBench 4.1.1</h1>', '<h1>CodeBench 4.1 preview</h1>',
+    '<h1>CodeBench 4.1</h1><h1>CodeBench 4.2</h1>',
+    '<script>const h = "<h1>CodeBench 4.1</h1>"</script>',
+    '<!-- <h1>CursorBench 4.1</h1> -->', '<p>CodeBench 4.1</p>']) {
+    assert.throws(()=>parsePages({...pages,cb:heading+cb}),/cb version changed/);
+  }
+});
 
 test('Cursor takes the best effort and VALS distinguishes releases and harnesses', () => {
   const cb = table([['','Model','Score'],['1','A High','50.1 %'],['2','A Extra High','51 %'],['3','A Low','0 %']]);
